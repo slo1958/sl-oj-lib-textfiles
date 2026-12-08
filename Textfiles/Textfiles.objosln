@@ -13,6 +13,9 @@
       "Type": "Desktop"
     }
   ],
-  "EmptyFolders": [],
+  "EmptyFolders": [
+    "sl-lib-textfiles",
+    "sl-lib-textfiles/Readers"
+  ],
   "AiCustomInstructions": ""
 }

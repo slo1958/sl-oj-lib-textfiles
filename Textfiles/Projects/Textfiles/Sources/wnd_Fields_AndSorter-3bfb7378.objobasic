@@ -123,6 +123,7 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     ts2.Close()
     End Sub
     Public Function IdentifyLine_02(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+    Pragma unused prmSourceLineNumber
 
     If prmSource = "#" Then
       Return RowHandling.Ignore
@@ -137,6 +138,9 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     End Function
     Public Function IdentifyLine_01(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+    Pragma unused prmSourceLineNumber
+
+
     If prmSource = "#" Then
       Return RowHandling.Ignore
 
@@ -223,6 +227,7 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     ts2.Close()
     End Sub
     Public Function IdentifyLine_03(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+    Pragma unused prmSourceLineNumber
 
     If prmSource = "#" Then
       Return RowHandling.Ignore

@@ -57,7 +57,7 @@ Public Class clTextFileReader
         If prmLineEnding.Length = 1 Then
           gotLine = True
         ElseIf ch + ts.PeekCharacter() = prmLineEnding Then # suppport two character line ending, not more
-          Var temp As String = ts.ReadCharacter() # remove the character from the buffer
+          _ = ts.ReadCharacter() # remove the character from the buffer
           gotLine = True
         End If
 

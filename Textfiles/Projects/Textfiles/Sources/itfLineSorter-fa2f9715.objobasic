@@ -1,5 +1,0 @@
-Public Interface itfLineSorter
-
-    ## 0: ignore text line 1: use text line -1: append text line to metadata
-    Function IdentifyLine(prmSource As string, prmSourceLineNumber As integer) As RowHandling
-End Interface

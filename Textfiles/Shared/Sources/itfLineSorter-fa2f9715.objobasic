@@ -1,0 +1,5 @@
+Public Interface itfLineSorter
+
+    ## This method is telling  the CSV reader to use the current text line as a data line, a metadata line or just ignore it. Metadata are accumulated in an array of string and can be be collected once the file is processed.
+    Function IdentifyLine(prmSource As string, prmSourceLineNumber As integer) As RowHandling
+End Interface

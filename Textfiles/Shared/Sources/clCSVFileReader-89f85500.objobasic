@@ -193,5 +193,5 @@ Public Class clCSVFileReader Inherits clTextFileReader
     return
     End Sub
     Private Property mHeaderLineCount As integer
-    Public Property mRemainingHeaderLineCount As integer
+    Private Property mRemainingHeaderLineCount As integer
 End Class

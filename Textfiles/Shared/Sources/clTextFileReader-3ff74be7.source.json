@@ -5,7 +5,7 @@
   "Kind": "Class",
   "BuildScope": "Application",
   "Namespace": "",
-  "Folder": "",
+  "Folder": "sl-lib-textfiles/Readers",
   "ParentModule": "",
   "ParentModuleId": "",
   "AvailableInDesigner": false,

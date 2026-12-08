@@ -1,0 +1,7 @@
+Public Module LibraryInformation_lib_textfiles
+
+Public Const LIBRARY_VERSION As String = "0.0"
+Public Const AUTHOR As String = "SLO1958"
+## This library provides a class to csv, TSV, ... files
+Public Const LIBRARY_INFORMATION As String = "Lib TextFiles"
+End Module
