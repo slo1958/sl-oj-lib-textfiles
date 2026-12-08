@@ -33,7 +33,7 @@ Public Class clTextFileReader
     Var gotLine As Boolean = False
     Var currentBuffer As String
 
-    While Not gotLine
+    While Not (gotLine or self.EndOfFile())
       Var ch As String = ts.ReadCharacter()
 
       # handling of escaped quotes

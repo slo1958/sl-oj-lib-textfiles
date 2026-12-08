@@ -1,0 +1,40 @@
+Class Window1 Inherits Window
+
+    Sub MyMethod()
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child("DataGen").Child("Sheet Frozen-Table 1.csv")
+    Var LineCount As Integer = 0
+
+    Var ts2 As New clCSVFileReader(fs)
+    ts2.SetFieldSeparator(";")
+    ts2.SetHeaderLineCount(1)
+
+    While Not ts2.EndOfFile()
+      LineCount += 1
+      Var temp() As String = ts2.ReadFields()
+      Var index As Integer = listbox2.AddRow(LineCount.ToString())
+      If temp.Count + 1 > listbox2.ColumnCount Then listbox2.ColumnCount = 1 + temp.Count
+
+      For i As Integer = 0 To temp.LastIndex
+        listbox2.SetCellText(index, i + 1, mdDemoSupport.PreventWordWarp(temp[i]))
+      Next
+
+    Wend
+
+
+    Var columncount As Integer = 0
+    For Each s As String In ts2.GetLoadedHeaders()
+      columncount += 1
+      listbox2.SetHeaderText(columncount, s)
+
+    Next
+
+
+    ts2.Close()
+    End Sub
+    Sub Button1_Pressed()
+
+    MyMethod()
+
+    End Sub
+End Class

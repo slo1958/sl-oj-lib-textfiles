@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "Window1",
+  "Id": "ba3fd46b-62f7-489d-aa61-2c70a07c3eea",
+  "Kind": "Window",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "Window1-ba3fd46b.objobasic",
+  "LayoutFile": "Window1-ba3fd46b.layout.xml",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

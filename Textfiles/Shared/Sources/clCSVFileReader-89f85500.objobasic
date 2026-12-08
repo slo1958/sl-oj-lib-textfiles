@@ -18,9 +18,27 @@ Public Class clCSVFileReader Inherits clTextFileReader
     Var tempStr As String
 
     If Self.LineSorter = Nothing Then
-      tempStr = Self.internal_readline()
-      Self.mSourceLineCounter += 1
-      Return Self.internal_splitline(tempStr, Self.SeparatorCharacter)
+
+      While Not Self.EndOfFile()
+        tempStr = Self.internal_readline()
+        Self.mSourceLineCounter += 1
+        Var tempArr() As String = Self.internal_splitline(tempStr, Self.SeparatorCharacter)
+
+        If Self.mRemainingHeaderLineCount > 0 Then
+          Self.mRemainingHeaderLineCount -= 1
+          While Self.mHeaders.Count < tempArr.Count
+            Self.mHeaders.Append("")
+          Wend
+
+          For i As Integer = 0 To tempArr.Count - 1
+            Self.mHeaders[i] = Self.mHeaders[i] + tempArr[i]
+          Next
+
+        Else
+          Return tempArr
+
+        End If
+      Wend
 
     Else
 
