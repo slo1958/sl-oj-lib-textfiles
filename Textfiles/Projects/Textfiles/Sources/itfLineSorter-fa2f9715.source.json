@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "itfLineSorter",
+  "Id": "fa2f9715-882d-4857-abc1-5a5dcfa64e37",
+  "Kind": "Interface",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "itfLineSorter-fa2f9715.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

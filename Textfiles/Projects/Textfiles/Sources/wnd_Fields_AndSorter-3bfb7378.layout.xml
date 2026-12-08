@@ -1,0 +1,12 @@
+<Window width="968" height="700" title="Process line with sorter then split into fields" menuBar="MainMenuBar" platform="macos">
+  <ListBox name="ListBox1" x="20" y="32" width="776" height="232" />
+  <Label name="Label1" x="20" y="0" width="240" height="32" text="Generated lines" />
+  <ListBox name="ListBox2" x="20" y="320" width="776" height="192" />
+  <Button name="Button3" x="812" y="32" width="128" height="30" text="Run" />
+  <ListBox name="ListBox3" x="20" y="568" width="776" height="104" />
+  <Label name="Label3" x="20" y="536" width="240" height="32" text="Collected metadata" />
+  <Label name="Label2" x="20" y="288" width="240" height="32" text="Text fields" />
+  <Label name="lbl_example_name" x="304" y="0" width="488" height="32" text="-" bold="true" textAlignment="2" />
+  <Label name="lbl_info" x="20" y="264" width="776" height="32" text="Character ^ indicates a CR or a LF" />
+  <Label name="lbl_info1" x="20" y="512" width="776" height="32" text="Character ^ indicates a CR or a LF" />
+</Window>

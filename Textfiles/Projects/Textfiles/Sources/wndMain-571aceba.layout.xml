@@ -1,0 +1,16 @@
+<Window width="800" height="600" title="Demo menu" platform="macos">
+  <Button name="Button1" x="20" y="56" width="264" height="30" text="Use text reader" />
+  <Button name="Button2" x="20" y="136" width="264" height="30" text="Use CSV reader, extract fields" />
+  <Button name="Button3" x="20" y="213" width="264" height="30" text="Use CSV reader, sort, extract fields" />
+  <Label name="Label4" x="304" y="416" width="476" height="152" text="-&#xA;" verticalTextAlignment="0" multiline="true" />
+  <Label name="Label1" x="304" y="56" width="408" height="32" text="Properly handles CR and/or LF in surrounded by quotes" />
+  <Label name="Label2" x="304" y="136" width="408" height="32" text="Split the line into fields, remove quotes when required" />
+  <Button name="Button4" x="20" y="317" width="264" height="30" text="Use CSV reader, sort, extract fields" />
+  <Label name="Label3" x="304" y="316" width="408" height="32" text="Handling of typical CSV from MSExcell, multiline header" />
+  <Label name="Label5" x="304" y="211" width="408" height="32" text="Split the line into fields, remove quotes when required" />
+  <Label name="Label6" x="304" y="263" width="464" height="32" text="Split the line into fields, remove quotes when required, extract header" />
+  <Button name="Button5" x="20" y="265" width="264" height="30" text="Use CSV reader, sort, extract fields" />
+  <Label name="Label7" x="20" y="24" width="704" height="32" text="Using TextFileReader" bold="true" />
+  <Label name="Label8" x="20" y="104" width="704" height="32" text="Using CSV reader without sorter" bold="true" />
+  <Label name="Label9" x="20" y="181" width="704" height="32" text="Using CSV reader with sorter" bold="true" />
+</Window>

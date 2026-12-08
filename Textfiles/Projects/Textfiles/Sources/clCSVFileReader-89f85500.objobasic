@@ -1,0 +1,197 @@
+Public Class clCSVFileReader Inherits clTextFileReader
+
+    ## Updates the field separator
+    Public Sub SetFieldSeparator(prmSeparatorChar As String)
+
+    If prmSeparatorChar.Length <> 1 Then Return
+    Self.SeparatorCharacter = prmSeparatorChar
+
+    Return
+
+    End Sub
+    Private Property SeparatorCharacter As String
+    ## Reads the next line and split fields using the defined separator.
+    Public Function ReadFields() As string()
+
+    Var tempStr As String
+
+    If Self.LineSorter = Nothing Then
+      tempStr = Self.internal_readline()
+      Self.mSourceLineCounter += 1
+      Return Self.internal_splitline(tempStr, Self.SeparatorCharacter)
+
+    Else
+
+      While Not Self.EndOfFile()
+        tempStr = Self.internal_readline()
+        Self.mSourceLineCounter += 1
+
+        Select Case LineSorter.IdentifyLine(tempStr, Self.mSourceLineCounter)
+
+          Case RowHandling.AddToMetaData
+            Self.mMetaData.Append(tempStr)
+
+          Case RowHandling.Ignore
+            Self.mIgnoredLineCounter += 1
+
+          Case RowHandling.IsDataLIne
+            Var tempArr() As String = Self.internal_splitline(tempStr, Self.SeparatorCharacter)
+
+            If Self.mRemainingHeaderLineCount > 0 Then
+              Self.mRemainingHeaderLineCount -= 1
+              While Self.mHeaders.Count < tempArr.Count
+                Self.mHeaders.Append("")
+              Wend
+
+              For i As Integer = 0 To tempArr.Count - 1
+                Self.mHeaders[i] = Self.mHeaders[i] + tempArr[i]
+              Next
+
+            Else
+              Return tempArr
+
+            End If
+
+
+
+        End Select
+
+      Wend
+
+      Var emptyStr() As String
+      Return emptyStr
+
+    End If
+
+
+    End Function
+    ## Restore the default field separator
+    Public Sub SetDefaultFieldSeparator()
+
+    If Locale.Current.DecimalSeparator = "," then
+      Self.SeparatorCharacter = ";"
+
+    Else
+      Self.SeparatorCharacter = ","
+
+    End If
+    End Sub
+    Protected Override Sub internal_DefaultConfiguration()
+
+    Super.internal_DefaultConfiguration()
+
+    Self.SetDefaultFieldSeparator()
+
+    Self.mSourceLineCounter = 0
+    Self.mDataLineCounter = 0
+    Self.mIgnoredLineCounter = 0
+
+    Self.mHeaderLineCount = 0
+    Self.mRemainingHeaderLineCount = 0
+
+    Self.mMetaData.Clear()
+
+    Return
+
+    End Sub
+    Protected Function internal_splitline(prmSource As string, prmSeparator As string) As string()
+
+
+    Var gotQuote As Boolean = False
+    Var skipNext As Boolean = False
+
+    Var strLen As Integer = prmSource.Length
+    Var currentBuffer As String
+    Var items() As String
+
+    For i As Integer = 0 To strLen - 1
+
+      Var curch As String = prmSource.CharacterAt(i)
+      Var nextch As String = ""
+
+      If i < strLen - 1 Then nextch = prmSource.CharacterAt(i + 1)
+
+      If skipNext Then
+        skipNext = False
+
+      ElseIf gotQuote Then
+        If curch <> Self.QuoteCharacter Then
+          currentBuffer += curch
+
+        ElseIf curch = Self.QuoteCharacter And nextch = Self.QuoteCharacter Then
+          currentBuffer += curch
+          skipNext = True
+
+        Else
+          gotQuote = False
+
+        End If
+
+      Else
+        If curch = Self.QuoteCharacter Then
+          gotQuote = True
+
+        ElseIf curch = prmSeparator Then
+          items.Append(currentBuffer)
+          currentBuffer = ""
+
+        Else
+          currentBuffer += curch
+        End If
+      End If
+
+    next
+
+    items.Append(currentBuffer)
+
+    Return items
+
+
+    End Function
+    Private Property LineSorter As itfLineSorter = Nothing
+    Public Sub SetLineSorter(prmSorter As itfLineSorter)
+
+    Self.LineSorter = prmSorter
+
+    End Sub
+    Private Property mMetaData() As string
+  Public Const cstIgnoreLine As Integer = 0
+    Public Enum RowHandling
+        Ignore
+        AddToMetaData
+        IsDataLIne
+    End Enum
+    Private Property mHeaders() As String
+    Public Function GetLoadedHeaders() As string()
+    Return Self.mHeaders
+
+    End Function
+    Private Property mSourceLineCounter As integer
+    Private Property mDataLineCounter As integer
+    Public Function DataLineCounter() As integer
+
+    return self.mDataLineCounter
+    End Function
+    Public Function SourceLineCounter() As integer
+    Return Self.mSourceLineCounter
+
+    End Function
+    Public Function MetaData() As string()
+
+    Return Self.mMetaData
+
+    End Function
+    Private Property mIgnoredLineCounter As integer
+    Public Function IgnoredLineCounter() As integer
+    Return Self.mIgnoredLineCounter
+
+    End Function
+    Public Sub SetHeaderLineCount(prmLineCount As integer)
+    Self.mHeaderLineCount = prmLineCount
+    Self.mRemainingHeaderLineCount = prmLineCount
+
+    return
+    End Sub
+    Private Property mHeaderLineCount As integer
+    Public Property mRemainingHeaderLineCount As integer
+End Class

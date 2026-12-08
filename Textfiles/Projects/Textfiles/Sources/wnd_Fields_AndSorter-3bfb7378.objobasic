@@ -1,0 +1,310 @@
+Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
+
+  Sub Button3_Pressed()
+    Run_Example()
+
+  End Sub
+
+    Public Function IdentifyLine(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+    #
+    # Objo has no delegates, so implementing via select / case
+    #
+    Select Case Self.ExampleID
+      # Case 0 Example 00 does not use a sorter
+
+      Case 1
+        Return IdentifyLine_01(prmSource, prmSourceLineNumber)
+
+      Case 2
+        Return IdentifyLine_02(prmSource, prmSourceLineNumber)
+
+      Case 3
+        Return IdentifyLine_03(prmSource, prmSourceLineNumber)
+
+      Else
+        Return RowHandling.Ignore
+
+    End Select
+
+    End Function
+    Public Sub SetExample(prmExampleID As integer)
+
+    Self.ExampleID = prmExampleID
+
+    Return
+
+    End Sub
+    Public Property ExampleID As integer
+    Public Sub Run_Example()
+
+    Select Case Self.ExampleID
+      Case 0
+        Example_00()
+
+      Case 1
+        Example_01_02(False)
+
+      Case 2
+        Example_01_02(True)
+
+      Case 3
+        Example_03()
+
+    End Select
+
+    End Sub
+    Public Sub Example_03()
+    # Writing
+
+    Listbox1.RemoveAllRows()
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child("TextFileExample03.csv")
+
+    Var Linecount As Integer
+    Var columncount As Integer
+
+    Var rs() As String
+
+    rs.Append("# File generated  " + DateTime.Now.ToSQLDateTime())
+
+    rs.Append("Customer,Product,Sales,Sales,Sales,Sales")
+    rs.Append(",,Q1,Q2,Q3,Q4")
+    rs.Append("Louis, Pipe 10cm, 0.0, 0.0, 12.0, 6.0")
+    rs.Append("Albert, Pipe 10cm, 0.0, 10.0, 12.0, 36.0")
+    rs.Append("Louis,\"Pipe 3/4\"\" white\", 18.0, 10.0, 22.0, 6.0 ")
+
+
+    mdDemoSupport.WriteToFile(fs, rs)
+
+    mdDemoSupport.WriteToListbox(listbox1, rs)
+
+
+    Listbox2.RemoveAllRows()
+    Listbox3.RemoveAllRows()
+
+    Listbox2.ColumnCount = 7
+
+    listbox2.ColumnWidths = "64,"
+    listbox2.SetHeaderText(0, "Line#")
+
+    Linecount = 0
+
+    #
+    # Opening the CSV file and configuring the reader
+    #
+    Var ts2 As New clCSVFileReader(fs)
+    ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+    ts2.SetLineSorter(Self)
+    ts2.SetHeaderLineCount(2)
+
+    While Not ts2.EndOfFile()
+      Linecount += 1
+      Var temp() As String = ts2.ReadFields()
+      Var index As Integer = listbox2.AddRow(Linecount.ToString())
+
+      For i As Integer = 0 To temp.LastIndex
+        listbox2.SetCellText(index, i + 1, mdDemoSupport.PreventWordWarp(temp[i]))
+      Next
+
+    Wend
+
+    columncount = 0
+    For Each s As String In ts2.GetLoadedHeaders()
+      columncount += 1
+      listbox2.SetHeaderText(columncount, s)
+
+    Next
+
+    For Each s As String In ts2.MetaData()
+      ListBox3.AddRow(s)
+
+    Next
+
+    ts2.Close()
+    End Sub
+    Public Function IdentifyLine_02(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+
+    If prmSource = "#" Then
+      Return RowHandling.Ignore
+
+    ElseIf prmSource.Left(1) = "#" Then
+      Return RowHandling.AddToMetaData # Metadata
+
+    Else
+      Return RowHandling.IsDataLIne # use line
+
+    End If
+
+    End Function
+    Public Function IdentifyLine_01(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+    If prmSource = "#" Then
+      Return RowHandling.Ignore
+
+    ElseIf prmSource.Left(1) = "#" Then
+      Return RowHandling.AddToMetaData # Metadata
+
+    Else
+      Return RowHandling.IsDataLIne # use line
+
+    End If
+
+    End Function
+    Public Sub Example_01_02(prmExtractHeader As Boolean)
+    # Writing
+
+    Listbox1.RemoveAllRows()
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child("TextFileExample01_02.csv")
+
+    Var Linecount As Integer
+    Var ColumnCount As Integer
+
+    Var rs() As String
+
+    rs.Append("# File generated  " + DateTime.Now.ToSQLDateTime())
+    rs.Append("# Account nbre: 127351723572")
+    rs.Append("# Transactions since 2021-12-01")
+    rs.Append("# Transactions until 2021-12-31")
+    rs.Append("Account, Date, Transaction")
+    rs.Append("Amazin,2021-12-05,120.00")
+    rs.Append("\"Nice flower" + chr(13) + "XY Branch\",2021-12-08,33.05")
+    rs.Append("Amazin,2021-12-15,21.12")
+    rs.Append("SomethingElse,2021-12-18,34.00")
+
+
+    mdDemoSupport.WriteToFile(fs, rs)
+
+    mdDemoSupport.WriteToListbox(listbox1, rs)
+
+
+
+    Listbox2.RemoveAllRows()
+    Listbox3.RemoveAllRows()
+
+    Listbox2.ColumnCount = 4
+
+    listbox2.ColumnWidths = "64,"
+    listbox2.SetHeaderText(0, "Line#")
+
+    Linecount = 0
+
+    #
+    # Opening the CSV file and configuring the reader
+    #
+    Var ts2 As New clCSVFileReader(fs)
+    ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+    ts2.SetLineSorter(Self)
+    If prmExtractHeader Then ts2.SetHeaderLineCount(1)
+
+    While Not ts2.EndOfFile()
+      Linecount += 1
+      Var temp() As String = ts2.ReadFields()
+      Var index As Integer = listbox2.AddRow(Linecount.ToString())
+      For i As Integer = 0 To temp.LastIndex
+        listbox2.SetCellText(index, i + 1, mdDemoSupport.PreventWordWarp(temp[i]))
+      Next
+
+    Wend
+
+    If prmExtractHeader Then
+      columncount = 0
+      For Each s As String In ts2.GetLoadedHeaders()
+        columncount += 1
+        listbox2.SetHeaderText(columncount, s)
+
+      Next
+    End If
+
+    For Each s As String In ts2.MetaData()
+      ListBox3.AddRow(s)
+
+    Next
+
+    ts2.Close()
+    End Sub
+    Public Function IdentifyLine_03(prmSource As String, prmSourceLineNumber As integer) As RowHandling
+
+    If prmSource = "#" Then
+      Return RowHandling.Ignore
+
+    ElseIf prmSource.Left(1) = "#" Then
+      Return RowHandling.AddToMetaData # Metadata
+
+    Else
+      Return RowHandling.IsDataLIne # use line
+
+    End If
+
+    End Function
+    Event Opening()
+
+    Select Case Self.ExampleID
+      Case 0
+        lbl_example_name.Text = "Split text lines into fields, no sorter, no header"
+
+      Case 1
+        lbl_example_name.Text = "Typical download from a reporting tool, no attempt to extract header."
+
+
+      Case 2
+        lbl_example_name.Text = "Typical download from a reporting tool and extract header."
+
+
+      Case 3
+        lbl_example_name.Text = "Typical source file from Excel export with multi-line header"
+
+
+    End Select
+
+    End Event
+    Public Sub Example_00()
+    # Writing
+
+    listbox1.RemoveAllRows()
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child("TextFileExample00.csv")
+
+    Var Linecount As Integer
+
+    Var rs() As String
+
+    rs.Append("Line 1, Firstline, some data")
+    rs.Append("Line 2, CR in quoted field, hello \"" + EndOfLine.CR + "\"world")
+    rs.Append("Line 3, LF in quoted field, hello \"" + EndOfLine.LF + "\"world")
+    rs.Append("Line 4, \"Last\"\"line\", more data")
+
+    mdDemoSupport.WriteToFile(fs, rs)
+
+    mdDemoSupport.WriteToListbox(listbox1, rs)
+
+
+
+    Listbox2.RemoveAllRows()
+
+    Listbox2.ColumnCount = 4
+    listbox2.ColumnWidths = "64,"
+    listbox2.SetHeaderText(0, "Line#")
+
+    Linecount = 0
+
+    #
+    # Opening the CSV file and configuring the reader
+    #
+    Var ts2 As New clCSVFileReader(fs)
+    ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+
+    While Not ts2.EndOfFile()
+      Linecount += 1
+      Var temp() As String = ts2.ReadFields()
+      Var index As Integer = listbox2.AddRow(Linecount.ToString())
+
+      print(".." + temp.Join("-"))
+      For i As Integer = 0 To temp.LastIndex
+        listbox2.SetCellText(index, i + 1, mdDemoSupport.PreventWordWarp(temp[i]))
+      Next
+
+    Wend
+
+    ts2.Close()
+    End Sub
+End Class

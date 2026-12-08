@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "wnd_Fields_AndSorter",
+  "Id": "3bfb7378-3f7b-4b54-8f59-eb6cd9960780",
+  "Kind": "Window",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "wnd_Fields_AndSorter-3bfb7378.objobasic",
+  "LayoutFile": "wnd_Fields_AndSorter-3bfb7378.layout.xml",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

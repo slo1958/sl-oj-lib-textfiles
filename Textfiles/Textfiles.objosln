@@ -1,0 +1,18 @@
+{
+  "Version": 8,
+  "Id": "c067722b-86eb-44be-82af-a8dde7bc0947",
+  "Name": "Textfiles",
+  "LastSavedStudioVersion": "26.11.9",
+  "ActiveProject": "Textfiles",
+  "ApplicationProjectId": "9ec44a11-c336-4663-a8f7-73894ccd1629",
+  "Projects": [
+    {
+      "Id": "9ec44a11-c336-4663-a8f7-73894ccd1629",
+      "Path": "Projects/Textfiles",
+      "Name": "Textfiles",
+      "Type": "Desktop"
+    }
+  ],
+  "EmptyFolders": [],
+  "AiCustomInstructions": ""
+}

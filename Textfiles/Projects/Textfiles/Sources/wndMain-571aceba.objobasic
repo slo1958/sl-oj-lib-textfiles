@@ -1,0 +1,54 @@
+Public Class wndMain Inherits Window
+
+    Sub Button1_Pressed()
+    Var wnd As New wnd_Std_Versus_TextFileReader
+    wnd.Show()
+
+
+
+
+    End Sub
+  Sub Button2_Pressed()
+    Var wnd As New wnd_Fields_AndSorter
+    wnd.SetExample(0)
+    wnd.Show()
+
+
+
+
+  End Sub
+  Sub Button3_Pressed()
+    Var wnd As New wnd_Fields_AndSorter
+    wnd.SetExample(1)
+    wnd.Show()
+
+
+
+
+  End Sub
+  Sub Label4_Opening()
+    Me.Text = "Sorting means that a user defined function " + _
+      "is used to decide if a row should be processed " + _
+      "as a data row, ignored or the data added to metadata"
+
+
+  End Sub
+  Sub Button4_Pressed()
+    Var wnd As New wnd_Fields_AndSorter
+    wnd.SetExample(3)
+    wnd.Show()
+
+
+
+
+  End Sub
+  Sub Button5_Pressed()
+    Var wnd As New wnd_Fields_AndSorter
+    wnd.SetExample(2)
+    wnd.Show()
+
+
+
+
+  End Sub
+End Class

@@ -1,0 +1,152 @@
+Public Class clTextFileReader
+
+  Public Const cstDoubleQuote As string = "\""
+    ## Prepares and opens the file for reading.
+    Public Constructor(prmFile As FileSystemItem)
+
+    Self.internal_DefaultConfiguration()
+
+    Self.Open(prmFile)
+
+    End Constructor
+    ## Open the file. Used when the object is created without specifying the file
+    Public Function Open(prmFile As FileSystemItem) As Boolean
+
+    If prmFile = Nothing Then Return False
+    If Not prmFile.Exists Then Return False
+    If prmFile.IsFolder Then Return False
+
+    Self.fs = prmFile
+
+    Self.ts = New TextStream(fs)
+
+
+    End Function
+    ## Reads the next line without splitting into fields
+    Public Function ReadLine() As string
+
+    return self.internal_readline(self.lineEnd)
+    End Function
+    Private Function internal_readline(prmLineEnding As string) As string
+
+    Var gotQuote As Boolean = False
+    Var gotLine As Boolean = False
+    Var currentBuffer As String
+
+    While Not gotLine
+      Var ch As String = ts.ReadCharacter()
+
+      # handling of escaped quotes
+
+      If gotQuote Then
+        If ch = Self.QuoteCharacter And ts.PeekCharacter() = Self.QuoteCharacter Then
+          currentBuffer += ch + ts.ReadCharacter()
+
+        Else
+          If ch = Self.QuoteCharacter Then gotQuote = False
+
+          currentBuffer += ch
+
+        End If
+
+      ElseIf ch = Self.QuoteCharacter Then
+        gotQuote = True
+        currentBuffer += ch
+
+      ElseIf ch = prmLineEnding.Left(1) Then # first character of line ending
+        If prmLineEnding.Length = 1 Then
+          gotLine = True
+        ElseIf ch + ts.PeekCharacter() = prmLineEnding Then # suppport two character line ending, not more
+          Var temp As String = ts.ReadCharacter() # remove the character from the buffer
+          gotLine = True
+        End If
+
+      Else
+        currentBuffer += ch
+
+      End If
+
+    Wend
+
+    Return currentBuffer
+
+
+    End Function
+    ## Found end of file
+    Public Function EndOfFile() As Boolean
+
+    If Self.ts = Nothing Then Return True
+
+    Return Self.ts.EndOfFile
+
+
+    End Function
+    Private Property fs As FileSystemItem
+    Private Property LineEnd As String
+    ## Updates the end of line character.
+    Public Sub SetEndOfLine(prmEndOfLine As string)
+
+    If prmEndOfLine.Length > 2 Then
+      Return # should report an error
+
+    ElseIf prmEndOfLine.Length < 1 Then
+      Return # should report an error
+
+    Else
+      Self.LineEnd = prmEndOfLine
+
+    End If
+
+
+    End Sub
+    Private Property ts As TextStream
+    ## Closes the current file
+    Public Sub Close()
+
+    If Self.ts = Nothing Then Return
+
+    Self.ts.Close()
+    Self.ts = Nothing
+
+
+    End Sub
+    ## Prepares the TextFileReader, but does not open the file. Use the Open() method to open access to the file.
+    Constructor()
+
+    Self.internal_DefaultConfiguration()
+
+    Return
+
+    End Constructor
+    Protected Property QuoteCharacter As String
+    ## Updates the quote character. Characters surrounded by the quote character in the input file as used as is instead of being interpreted as field separator or line ending
+    Public Sub SetQuoteCharacter(prmQuoteChar As String)
+
+    If prmQuoteChar.Length <> 1 Then Return
+    Self.QuoteCharacter = prmQuoteChar
+
+    Return
+
+    End Sub
+    Protected Sub internal_DefaultConfiguration()
+
+    Self.SetDefaultEndOfLine()
+
+    Self.QuoteCharacter = cstDoubleQuote
+
+    Return
+
+    End Sub
+    ## Restores the default end of line character.
+    Public Sub SetDefaultEndOfLine()
+    Self.LineEnd = EndOfLine.Native
+
+    Return
+
+    End Sub
+    Protected Function internal_readline() As string
+
+    Return internal_readline(Self.LineEnd)
+
+    End Function
+End Class

@@ -1,0 +1,44 @@
+Public Module mdDemoSupport
+
+  Public Sub WriteToFile(prmFile As FileSystemItem, prmTextLines() As string)
+
+  If prmFile.Exists Then prmFile.Delete()
+
+  Var ts As TextStream = New TextStream(prmfile)
+
+  For Each line As String In prmTextLines
+    ts.WriteLine(line)
+
+  Next
+
+  ts.Close()
+
+  Return
+
+
+
+  End Sub
+  Public Sub WriteToListbox(prmListbox As listbox, prmTextLines() As string)
+
+  prmListbox.ColumnCount = 2
+  prmListbox.ColumnWidths = "64,"
+  prmListbox.SetHeaderText(0, "Line#")
+  prmListbox.SetHeaderText(1, "Text")
+
+  Var Linecount As Integer = 0
+
+  For Each s As String In prmTextLines
+    Linecount += 1
+    Var index As Integer = prmListbox.AddRow()
+    prmListbox.SetCellText(index, 0, Linecount.ToString())
+    prmListbox.SetCellText(index, 1, PreventWordWarp(s))
+
+  Next
+
+  End Sub
+  Public Function PreventWordWarp(prmSrc As string) As string
+  Const WWMark As String = "^"
+
+  return prmSrc.Replace(chr(10), WWMark).Replace(chr(13), WWMark)
+  End Function
+End Module

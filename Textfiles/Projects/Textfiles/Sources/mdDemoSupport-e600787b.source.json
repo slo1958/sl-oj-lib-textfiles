@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "mdDemoSupport",
+  "Id": "e600787b-a51f-482f-9bde-eaede930c22e",
+  "Kind": "Module",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "mdDemoSupport-e600787b.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

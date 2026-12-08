@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "wnd_Std_Versus_TextFileReader",
+  "Id": "40c66440-c04b-4313-9212-fa2eede077ae",
+  "Kind": "Window",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "wnd_Std_Versus_TextFileReader-40c66440.objobasic",
+  "LayoutFile": "wnd_Std_Versus_TextFileReader-40c66440.layout.xml",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

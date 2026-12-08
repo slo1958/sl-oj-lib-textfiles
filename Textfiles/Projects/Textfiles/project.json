@@ -1,0 +1,120 @@
+{
+  "Version": 8,
+  "Id": "9ec44a11-c336-4663-a8f7-73894ccd1629",
+  "Name": "Textfiles",
+  "Type": "Desktop",
+  "BuildSettings": {
+    "AppName": "",
+    "MajorVersion": 1,
+    "MinorVersion": 0,
+    "PatchVersion": 0,
+    "CommandLineArgs": "",
+    "TargetRids": [
+      "osx-arm64"
+    ],
+    "IncludeODBCSupport": false,
+    "IncludeVideoSupport": false,
+    "WorkerProjectIds": [],
+    "DefaultWindow": "wndMain",
+    "DefaultWebPage": "",
+    "WebRequestHandler": "",
+    "DefaultMobilePage": ""
+  },
+  "Metadata": {
+    "Identity": {
+      "ApplicationIdentifier": "",
+      "BundleIdentifier": "",
+      "DisplayName": "",
+      "PublisherName": "",
+      "Copyright": ""
+    },
+    "DesktopBehavior": {
+      "AllowMultipleInstances": false,
+      "TrackRecentDocuments": true
+    },
+    "ControlLibrary": {
+      "ViewMode": "Alphabetical",
+      "IncludeUiControlSubclasses": true,
+      "IncludeOptInClasses": false
+    },
+    "WebAppearance": {
+      "ThemeMode": "System",
+      "AccentColour": "#2563EB"
+    },
+    "WebHosting": {
+      "DevelopmentPort": 0,
+      "OpenBrowserOnRun": true,
+      "DeploymentPort": 8080,
+      "DeploymentNetworkAccess": "AllInterfaces",
+      "PublicUrl": "",
+      "OpenBrowserOnDeployment": false
+    },
+    "MobilePlatform": {
+      "Ios": {
+        "BundleIdentifier": "",
+        "BuildNumber": 1,
+        "UsesNonExemptEncryption": false,
+        "Privacy": {
+          "RequiredReasonApis": [],
+          "CollectedData": [],
+          "Tracking": false,
+          "TrackingDomains": []
+        },
+        "DeviceFamilies": [
+          "IPhone",
+          "IPad"
+        ],
+        "IPhoneOrientations": [
+          "Portrait",
+          "LandscapeLeft",
+          "LandscapeRight"
+        ],
+        "IPadOrientations": [
+          "Portrait",
+          "LandscapeLeft",
+          "LandscapeRight",
+          "PortraitUpsideDown"
+        ],
+        "MinimumOSVersion": "17.0"
+      }
+    },
+    "WebInstallation": {
+      "AllowInstallation": false,
+      "ShortName": "",
+      "ThemeColour": "",
+      "BackgroundColour": ""
+    },
+    "FileAssociations": [],
+    "UrlSchemes": [],
+    "Signing": {
+      "MacOS": {
+        "SigningIdentity": "",
+        "TeamId": "",
+        "EntitlementsFile": "",
+        "NotarizationProfile": ""
+      },
+      "Windows": {
+        "AzureEndpoint": "",
+        "AzureAccountName": "",
+        "AzureCertificateProfileName": "",
+        "AzureCorrelationId": "",
+        "TimestampUrl": "",
+        "PackagePublisher": ""
+      },
+      "Linux": {
+        "SigningIdentity": ""
+      }
+    },
+    "Installer": {
+      "InstallDirectoryName": "",
+      "CreateDesktopShortcut": false,
+      "MacDmgBackground": "",
+      "WindowsPackageDisplayName": "",
+      "LinuxDesktopEntryName": "",
+      "LinuxCategories": "Utility;"
+    },
+    "DefaultLocale": "en-GB",
+    "SupportedLocales": []
+  },
+  "EmptyFolders": []
+}

@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "clCSVFileReader",
+  "Id": "89f85500-c80f-42c8-95c9-15aaf6d6a8a6",
+  "Kind": "Class",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "clCSVFileReader-89f85500.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

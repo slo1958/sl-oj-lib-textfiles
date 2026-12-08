@@ -1,0 +1,58 @@
+Public Class wnd_Std_Versus_TextFileReader Inherits Window 
+
+    Sub Button1_Pressed()
+    Run_Example()
+    End Sub
+
+    Public Sub Run_Example()
+    # Writing
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child("TextFileExample.txt")
+
+    Var rs() As String
+
+    rs.Append("Line 1 Firstline, and some data")
+    rs.Append("Line 2 CR in quoted field, hello \"" + EndOfLine.CR + "\"world")
+    rs.Append("Line 3 LF in quoted field, hello \"" + EndOfLine.LF + "\"world")
+    rs.Append("Line 4 Lastline, more data")
+
+    mdDemoSupport.WriteToFile(fs, rs)
+
+    listbox1.ColumnCount = 2
+    listbox1.ColumnWidths = "64,"
+    listbox1.SetHeaderText(0, "Line#")
+    listbox1.SetHeaderText(1, "Text")
+
+    # Reading
+    Var linecount As Integer
+
+    Var ts1 As New TextStream(fs)
+
+    While Not ts1.EndOfFile
+      linecount += 1
+      Var index As Integer = listbox1.AddRow(linecount.ToString())
+      Listbox1.SetCellText(index, 1, ts1.ReadLine())
+
+    Wend
+
+    ts1.Close()
+    linecount = 0
+
+    Listbox2.RemoveAllRows()
+
+    Listbox2.ColumnCount = 2
+    Listbox2.ColumnWidths = "64,"
+    Listbox2.SetHeaderText(0, "Line#")
+    Listbox2.SetHeaderText(1, "Text")
+
+    Var ts2 As New clTextFileReader(fs)
+
+    While Not ts2.EndOfFile()
+      linecount += 1
+      Var index As Integer = Listbox2.AddRow(linecount.ToString())
+      listbox2.SetCellText(index, 1, ts2.ReadLine())
+    Wend
+
+    ts2.Close()
+    End Sub
+End Class
