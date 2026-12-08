@@ -37,4 +37,9 @@ Class Window1 Inherits Window
     MyMethod()
 
     End Sub
+    Sub Label1_Opening()
+
+    Me.Text = "In order to run this test, you need to move and unzip the file datagen.zip to the desktop. Its contains the test files."
+
+    End Sub
 End Class
