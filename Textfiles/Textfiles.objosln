@@ -15,7 +15,8 @@
   ],
   "EmptyFolders": [
     "sl-lib-textfiles",
-    "sl-lib-textfiles/Readers"
+    "sl-lib-textfiles/Readers",
+    "sl-lib-textfiles/Writers"
   ],
   "AiCustomInstructions": ""
 }

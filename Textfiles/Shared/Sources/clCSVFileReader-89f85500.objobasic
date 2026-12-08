@@ -4,6 +4,8 @@ Public Class clCSVFileReader Inherits clTextFileReader
     Public Sub SetFieldSeparator(prmSeparatorChar As String)
 
     If prmSeparatorChar.Length <> 1 Then Return
+    If prmSeparatorChar = cstDoubleQuote Then Return
+
     Self.SeparatorCharacter = prmSeparatorChar
 
     Return
@@ -86,7 +88,6 @@ Public Class clCSVFileReader Inherits clTextFileReader
     Self.mDataLineCounter = 0
     Self.mIgnoredLineCounter = 0
 
-    Self.mHeaderLineCount = 0
     Self.mRemainingHeaderLineCount = 0
 
     Self.mMetaData.Clear()
@@ -155,7 +156,6 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
     End Sub
     Private Property mMetaData() As string
-  Public Const cstIgnoreLine As Integer = 0
     Public Enum RowHandling
         Ignore
         AddToMetaData
@@ -187,11 +187,10 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
     End Function
     Public Sub SetHeaderLineCount(prmLineCount As integer)
-    Self.mHeaderLineCount = prmLineCount
+
     Self.mRemainingHeaderLineCount = prmLineCount
 
     return
     End Sub
-    Private Property mHeaderLineCount As integer
     Private Property mRemainingHeaderLineCount As integer
 End Class
