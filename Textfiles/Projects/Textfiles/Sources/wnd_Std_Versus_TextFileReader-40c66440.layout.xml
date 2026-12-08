@@ -4,5 +4,4 @@
   <ListBox name="ListBox2" x="20" y="352" width="776" height="256" />
   <Label name="Label1" x="20" y="8" width="120" height="32" text="Standard Readline" />
   <Label name="Label2" x="20" y="320" width="120" height="32" text="clBaseTextFileReader" />
-  <Label name="lbl_info" x="20" y="264" width="776" height="32" text="Character ^ indicates a CR or a LF" />
 </Window>
