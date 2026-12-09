@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "clCSVFileWriter",
+  "Id": "676efbe2-56ce-47ad-8c82-58e845dd8aaa",
+  "Kind": "Class",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "sl-lib-textfiles/Writers",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "clCSVFileWriter-676efbe2.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

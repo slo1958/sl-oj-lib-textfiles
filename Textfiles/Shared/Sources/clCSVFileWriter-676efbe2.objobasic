@@ -1,0 +1,140 @@
+Public Class clCSVFileWriter Inherits clTextFIleWriter
+
+    ## Returns the number of data lines written (excluding header, metadata, ...)
+    Public Function DataLineCounter() As integer
+
+    return self.mDataLineCounter
+    End Function
+    Public Property mDataLineCounter As integer
+    Protected Override Sub internal_DefaultConfiguration()
+
+    Super.internal_DefaultConfiguration()
+
+    Self.SetDefaultFieldSeparator()
+    Self.mTotalLineCounter = 0
+    Self.mDataLineCounter = 0
+
+    Self.mMetaData.Clear()
+
+    Return
+
+    End Sub
+    ## Restore the default field separator
+    Public Sub SetDefaultFieldSeparator()
+
+    If Locale.Current.DecimalSeparator = "," then
+      Self.SeparatorCharacter = ";"
+
+    Else
+      Self.SeparatorCharacter = ","
+
+    End If
+    End Sub
+    Public Sub AddMetaData(prmItem As string)
+
+    If Self.ts = Nothing Then
+      Self.mMetaData.Append(prmItem)
+      Return
+
+    End If
+
+    Self.mTotalLineCounter += 1
+    Self.WriteLine(prmItem)
+
+    Return
+
+    End Sub
+    Public Sub WriteFields(prmFields() As string)
+
+    Self.mDataLineCounter += 1
+    Self.mTotalLineCounter += 1
+
+    Self.internal_write_fields(prmFields)
+
+    Return
+
+    End Sub
+    ## Updates the field separator
+    Public Sub SetFieldSeparator(prmSeparatorChar As String)
+
+    If prmSeparatorChar.Length <> 1 Then Return
+    If prmSeparatorChar = cstDoubleQuote Then Return
+
+    Self.SeparatorCharacter = prmSeparatorChar
+
+    Return
+
+    End Sub
+    ## Add a line of header. If the file is open, the headers are written immediately. Otherwise, they are saved and will be written when the file is opened
+    Public Sub AddHeaders(prmHeaders() As string)
+
+    # Write headers if the file is open
+    If Self.ts = Nothing Then
+      mHeaders.Append(prmHeaders)
+      Return
+
+    End If
+
+    self.mTotalLineCounter += 1
+    Self.internal_write_fields(prmHeaders)
+
+    Return
+
+    End Sub
+    Public Property mTotalLineCounter As integer
+    Public Property mMetaData() As String
+    Private Property SeparatorCharacter As String
+    Public Property mAllFieldsWithQuote As Boolean
+    Protected Override Sub internal_prepare_file()
+    #
+    # metadata is written before the header
+    #
+    For Each s As String In Self.mMetaData
+      Self.mTotalLineCounter += 1
+      Self.WriteLine(s)
+
+    Next
+
+    If mHeaders.Count = 0 Then Return
+
+    For Each h As Array(Of String) In Self.mHeaders
+      Self.mTotalLineCounter += 1
+      Self.internal_write_fields(h)
+
+    Next
+
+    # we can still add a header line after opening
+
+    Return
+
+    End Sub
+    Public Property mHeaders As array(of array(of string))
+    Protected Sub internal_write_fields(prmFields() As string)
+
+    Var tempLine() As String
+
+    For Each s As String In prmFields
+
+      If Self.mAllFieldsWithQuote Or s.IndexOf(chr(13)) >= 0 Or s.IndexOf(chr(10)) >= 0 Or s.IndexOf(cstDoubleQuote) >= 0 Then
+        tempLine.Append(cstDoubleQuote + s.Replace(cstDoubleQuote, cstDoubleQuote + cstDoubleQuote) + cstDoubleQuote)
+
+      Else
+        tempLine.Append(s)
+
+      End If
+
+
+    Next
+
+    Self.WriteLine(tempLine.Join(SeparatorCharacter))
+
+    Return
+
+    End Sub
+    ## Returns the total number of lines written
+    Public Function TotalLineCounter() As integer
+
+    Return Self.mTotalLineCounter
+
+    End Function
+End Class
