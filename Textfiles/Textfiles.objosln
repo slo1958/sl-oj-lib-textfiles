@@ -3,8 +3,8 @@
   "Id": "c067722b-86eb-44be-82af-a8dde7bc0947",
   "Name": "Textfiles",
   "LastSavedStudioVersion": "26.11.9",
-  "ActiveProject": "testExternalFiles",
-  "ApplicationProjectId": "ff5a45ea-06c9-4484-a8b8-260ea18a6a90",
+  "ActiveProject": "Textfiles",
+  "ApplicationProjectId": "9ec44a11-c336-4663-a8f7-73894ccd1629",
   "Projects": [
     {
       "Id": "ff5a45ea-06c9-4484-a8b8-260ea18a6a90",
@@ -21,8 +21,7 @@
   ],
   "EmptyFolders": [
     "sl-lib-textfiles",
-    "sl-lib-textfiles/Readers",
-    "sl-lib-textfiles/Writers"
+    "sl-lib-textfiles/Readers"
   ],
   "AiCustomInstructions": ""
 }
