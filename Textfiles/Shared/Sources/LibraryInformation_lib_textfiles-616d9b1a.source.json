@@ -5,7 +5,7 @@
   "Kind": "Module",
   "BuildScope": "Application",
   "Namespace": "",
-  "Folder": "sl-lib-textfiles",
+  "Folder": "sl-oj-lib-textfiles",
   "ParentModule": "",
   "ParentModuleId": "",
   "AvailableInDesigner": false,
