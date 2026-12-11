@@ -5,7 +5,7 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
 
     return self.mDataLineCounter
     End Function
-    Public Property mDataLineCounter As integer
+    Protected Property mDataLineCounter As integer
     Protected Override Sub internal_DefaultConfiguration()
 
     Super.internal_DefaultConfiguration()
@@ -54,13 +54,15 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
     Return
 
     End Sub
-    ## Updates the field separator
-    Public Sub SetFieldSeparator(prmSeparatorChar As String)
+    ## Updates the field separator and its usage. If prmSeparatorChar is empty, only the usage flag is updated
+    Public Sub SetFieldSeparator(prmSeparatorChar As String, prmUseForAllFields As Boolean)
 
-    If prmSeparatorChar.Length <> 1 Then Return
-    If prmSeparatorChar = cstDoubleQuote Then Return
+    If prmSeparatorChar.Length = 1 And prmSeparatorChar <> cstDoubleQuote Then
+      Self.SeparatorCharacter = prmSeparatorChar
 
-    Self.SeparatorCharacter = prmSeparatorChar
+    End If
+
+    Self.mAllFieldsWithQuote = prmUseForAllFields
 
     Return
 
@@ -81,10 +83,10 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
     Return
 
     End Sub
-    Public Property mTotalLineCounter As integer
-    Public Property mMetaData() As String
-    Private Property SeparatorCharacter As String
-    Public Property mAllFieldsWithQuote As Boolean
+    Protected Property mTotalLineCounter As integer
+    Protected Property mMetaData() As String
+    Protected Property SeparatorCharacter As String
+    Protected Property mAllFieldsWithQuote As Boolean
     Protected Override Sub internal_prepare_file()
     #
     # metadata is written before the header
@@ -108,14 +110,18 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
     Return
 
     End Sub
-    Public Property mHeaders As array(of array(of string))
+    Protected Property mHeaders As array(of array(of string))
     Protected Sub internal_write_fields(prmFields() As string)
 
     Var tempLine() As String
 
     For Each s As String In prmFields
 
-      If Self.mAllFieldsWithQuote Or s.IndexOf(chr(13)) >= 0 Or s.IndexOf(chr(10)) >= 0 Or s.IndexOf(cstDoubleQuote) >= 0 Then
+      If Self.mAllFieldsWithQuote _
+        Or s.IndexOf(chr(13)) >= 0 _
+        Or s.IndexOf(chr(10)) >= 0 _
+        Or s.IndexOf(cstDoubleQuote) >= 0 _
+      Or s.IndexOf(SeparatorCharacter) >= 0 Then
         tempLine.Append(cstDoubleQuote + s.Replace(cstDoubleQuote, cstDoubleQuote + cstDoubleQuote) + cstDoubleQuote)
 
       Else
@@ -135,6 +141,12 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
     Public Function TotalLineCounter() As integer
 
     Return Self.mTotalLineCounter
+
+    End Function
+    ## Updates the field separator
+    Public Function GetFieldSeparator() As string
+
+    Return Self.SeparatorCharacter
 
     End Function
 End Class

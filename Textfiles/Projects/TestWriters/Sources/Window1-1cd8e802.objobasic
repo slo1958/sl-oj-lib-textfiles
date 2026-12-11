@@ -1,0 +1,64 @@
+Class Window1 Inherits Window
+
+    Sub Button1_Pressed()
+    TestCSVWriter1()
+    TestFileWriter()
+    End Sub
+    Public Sub TestFileWriter()
+    #
+    # testing file writer
+    #
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+    Var tw As New clTextFileWriter(fs)
+
+    tw.WriteLine("hello world")
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var st As String = ts.ReadAll()
+    ts.Close()
+
+    Listbox1.AddRow("Test " + (st = "hello world" + EndOfLine.Native))
+
+    return 
+
+
+    End Sub
+    Public Sub TestCSVWriter1()
+    #
+    # testing file writer
+    #
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+    Var tw As New clCSVFileWriter(fs)
+    Var fld() As String
+
+    fld.Clear()
+    fld.Append("hello \"world")
+    fld.Append("Nice" + chr(13) + "Comment")
+    fld.Append("Another;line")
+    tw.WriteFields(fld)
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var st As String = ts.ReadAll()
+    ts.Close()
+    #"hello ""world";"Nice
+    #Comment ";Another;line
+
+    Var expected As String = "\"hello \"\"world\";\"Nice" + chr(13) + "Comment\";\"Another;line\"" + EndOfLine.Native
+
+    Listbox1.AddRow("Test " + (st = expected))
+
+    return 
+
+
+    End Sub
+End Class

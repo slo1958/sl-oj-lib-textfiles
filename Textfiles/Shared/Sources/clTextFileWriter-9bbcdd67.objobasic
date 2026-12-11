@@ -42,8 +42,9 @@ Public Class clTextFileWriter
     Public Function Open(prmFile As FileSystemItem) As Boolean
 
     If prmFile = Nothing Then Return False
-    If Not prmFile.Exists Then Return False
     If prmFile.IsFolder Then Return False
+
+    If prmFile.Exists Then prmFile.Delete()
 
     Self.fs = prmFile
 

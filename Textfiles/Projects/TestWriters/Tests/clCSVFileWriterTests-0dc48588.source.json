@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "clCSVFileWriterTests",
+  "Id": "0dc48588-a2d4-4053-a698-8cee58bcb63e",
+  "Kind": "Class",
+  "BuildScope": "Test",
+  "Namespace": "",
+  "Folder": "sl-oj-lib-textfiles/Writers",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "clCSVFileWriterTests-0dc48588.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

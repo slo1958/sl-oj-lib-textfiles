@@ -1,0 +1,231 @@
+Class clCSVFileWriterTests Inherits TestCase
+      Sub TestExample1()
+    #
+    # testing file writer
+    # - no header
+    # - quotes around field only when needed
+    #
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+
+    Var tw As New clCSVFileWriter(fs)
+    Var fld() As String
+
+    Var currentFieldSeparator As String = tw.GetFieldSeparator()
+
+    fld.Clear()
+    fld.Append("hello \"world") # test adding quote because of " in field
+    fld.Append("Carriage" + chr(13) + "Return") # test adding quote because of CR in field
+    fld.Append("Line" + chr(10) + "Feed") # test adding quote because of LF in field
+    fld.Append("Another" + currentFieldSeparator + "line") # test adding quote because of field separator in field
+    fld.Append("Normal field")
+    tw.WriteFields(fld)
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var actual As String = ts.ReadAll()
+    ts.Close()
+
+    #"hello ""world";"Nice
+    #Comment ";Another;line
+
+    Var expected As String = "\"hello \"\"world\";" _
+      +"\"Carriage" + chr(13) + "Return\";" _
+      +"\"Line" + chr(10) + "Feed\";" _
+      +"\"Another;line\";" _
+      +"Normal field" _
+      +EndOfLine.Native
+
+    assert.equal(expected, actual)
+
+    Return
+
+
+      End Sub
+    Sub TestExample2()
+    #
+    # testing file writer
+    # - no header
+    # - always add quotes around field
+    #
+
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+    Var tw As New clCSVFileWriter(fs)
+    Var fld() As String
+
+    tw.SetFieldSeparator("", True)
+
+    Var currentFieldSeparator As String = tw.GetFieldSeparator()
+
+    fld.Clear()
+    fld.Append("hello \"world") # test adding quote because of " in field
+    fld.Append("Carriage" + chr(13) + "Return") # test adding quote because of CR in field
+    fld.Append("Line" + chr(10) + "Feed") # test adding quote because of LF in field
+    fld.Append("Another" + currentFieldSeparator + "line") # test adding quote because of field separator in field
+    fld.Append("Normal field")
+    tw.WriteFields(fld)
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var actual As String = ts.ReadAll()
+    ts.Close()
+
+    #"hello ""world";"Nice
+    #Comment ";Another;line
+
+    Var expected As String = "\"hello \"\"world\";" _
+      +"\"Carriage" + chr(13) + "Return\";" _
+      +"\"Line" + chr(10) + "Feed\";" _
+      +"\"Another;line\";" _
+      +"\"Normal field\"" _
+      +EndOfLine.Native
+
+    assert.equal(expected, actual)
+
+    Return
+
+
+    End Sub
+    Sub TestExample3()
+
+    #
+    # testing file writer
+    # - add header before opening
+    # - quotes around field only when needed
+    #
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+
+    Var tw As New clCSVFileWriter()
+    Var fld() As String
+
+    Var currentFieldSeparator As String = tw.GetFieldSeparator()
+
+    fld.Clear()
+    fld.Append("Field1")
+    fld.Append("Field2")
+    fld.Append("Field3")
+    fld.Append("Field4")
+    fld.Append("Field5")
+
+    tw.AddHeaders(fld)
+
+    tw.Open(fs) # this shoule cause the header to be written
+
+    fld.Clear()
+    fld.Append("hello \"world") # test adding quote because of " in field
+    fld.Append("Carriage" + chr(13) + "Return") # test adding quote because of CR in field
+    fld.Append("Line" + chr(10) + "Feed") # test adding quote because of LF in field
+    fld.Append("Another" + currentFieldSeparator + "line") # test adding quote because of field separator in field
+    fld.Append("Normal field")
+    tw.WriteFields(fld)
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var actual As String = ts.ReadAll()
+    ts.Close()
+
+    #"hello ""world";"Nice
+    #Comment ";Another;line
+
+    Var expected As String = ""
+
+    expected = expected + "Field1" + currentFieldSeparator _
+      +"Field2" + currentFieldSeparator _
+      +"Field3" + currentFieldSeparator _
+      +"Field4" + currentFieldSeparator _
+      +"Field5" _
+      +EndOfLine.Native
+
+    expected = expected + "\"hello \"\"world\";" _
+      +"\"Carriage" + chr(13) + "Return\";" _
+      +"\"Line" + chr(10) + "Feed\";" _
+      +"\"Another;line\";" _
+      +"Normal field" _
+      +EndOfLine.Native
+
+    assert.equal(expected, actual)
+
+    Return
+
+
+    End Sub
+    Sub TestExample4()
+    #
+    # testing file writer
+    # - add header before opening
+    # - always add quotes around field
+    #
+
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+    Var tw As New clCSVFileWriter()
+    Var fld() As String
+
+    tw.SetFieldSeparator("", True)
+
+    Var currentFieldSeparator As String = tw.GetFieldSeparator()
+
+    fld.Clear()
+    fld.Append("Field1")
+    fld.Append("Field2")
+    fld.Append("Field3")
+    fld.Append("Field4")
+    fld.Append("Field5")
+
+    tw.AddHeaders(fld)
+
+    tw.Open(fs)
+
+    fld.Clear()
+    fld.Append("hello \"world") # test adding quote because of " in field
+    fld.Append("Carriage" + chr(13) + "Return") # test adding quote because of CR in field
+    fld.Append("Line" + chr(10) + "Feed") # test adding quote because of LF in field
+    fld.Append("Another" + currentFieldSeparator + "line") # test adding quote because of field separator in field
+    fld.Append("Normal field")
+    tw.WriteFields(fld)
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var actual As String = ts.ReadAll()
+    ts.Close()
+
+    #"hello ""world";"Nice
+    #Comment ";Another;line
+
+    Var expected As String = ""
+
+    expected = expected + "\"Field1\"" + currentFieldSeparator _
+      +"\"Field2\"" + currentFieldSeparator _
+      +"\"Field3\"" + currentFieldSeparator _
+      +"\"Field4\"" + currentFieldSeparator _
+      +"\"Field5\"" _
+      +EndOfLine.Native
+
+    expected = expected + "\"hello \"\"world\";" _
+      +"\"Carriage" + chr(13) + "Return\";" _
+      +"\"Line" + chr(10) + "Feed\";" _
+      +"\"Another;line\";" _
+      +"\"Normal field\"" _
+      +EndOfLine.Native
+
+    assert.equal(expected, actual)
+
+    Return
+
+
+    End Sub
+End Class

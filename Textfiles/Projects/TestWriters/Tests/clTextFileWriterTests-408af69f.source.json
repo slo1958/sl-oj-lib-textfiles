@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "clTextFileWriterTests",
+  "Id": "408af69f-2487-44a5-b090-78ac9dd57f01",
+  "Kind": "Class",
+  "BuildScope": "Test",
+  "Namespace": "",
+  "Folder": "sl-oj-lib-textfiles/Writers",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "clTextFileWriterTests-408af69f.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

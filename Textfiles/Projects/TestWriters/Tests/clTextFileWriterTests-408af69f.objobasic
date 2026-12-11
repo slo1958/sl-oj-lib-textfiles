@@ -1,0 +1,27 @@
+Public Class clTextFileWriterTests Inherits TestCase
+      Sub TestExample()
+
+    #
+    # testing file writer
+    #
+    Const cstFilename As String = "TESTFILE.CSV"
+
+    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+
+    Var tw As New clTextFileWriter(fs)
+
+    tw.WriteLine("hello world")
+
+    tw.Close()
+
+    Var ts As New TextStream(fs)
+    Var actual As String = ts.ReadAll()
+    ts.Close()
+
+    Var expected As String = "hello world" + EndOfLine.Native
+
+    assert.equal(expected, actual)
+
+
+      End Sub
+End Class
