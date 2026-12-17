@@ -3,8 +3,15 @@ Public Class clCSVFileReader Inherits clTextFileReader
     ## Updates the field separator
     Public Sub SetFieldSeparator(prmSeparatorChar As String)
 
-    If prmSeparatorChar.Length <> 1 Then Return
-    If prmSeparatorChar = cstDoubleQuote Then Return
+    If prmSeparatorChar.Length <> 1 Then
+      Self.AddError(cstSeparatorMustBeSingle)
+      Return
+    End If
+
+    If prmSeparatorChar = cstDoubleQuote Then
+      Self.AddError(cstSeparatorNotQuote)
+      Return
+    End If
 
     Self.SeparatorCharacter = prmSeparatorChar
 
@@ -53,6 +60,7 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
           Case RowHandling.Ignore
             Self.mIgnoredLineCounter += 1
+            Self.mIgnoredLines.Append(tempStr)
 
           Case RowHandling.IsDataLIne
             Var tempArr() As String = Self.internal_splitline(tempStr, Self.SeparatorCharacter)
@@ -211,4 +219,12 @@ Public Class clCSVFileReader Inherits clTextFileReader
     return
     End Sub
     Private Property mRemainingHeaderLineCount As integer
+  Public Const cstSeparatorMustBeSingle As string = "Separator must be a single character"
+  Public Const cstSeparatorNotQuote As string = "DoubleQuote cannot be used as field separator"
+    Protected Property mIgnoredLines() As String
+    Public Function IgnoredLines() As string()
+
+    Return Self.mIgnoredLines
+
+    End Function
 End Class
