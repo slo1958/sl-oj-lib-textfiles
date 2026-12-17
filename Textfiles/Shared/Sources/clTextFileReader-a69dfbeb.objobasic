@@ -18,7 +18,8 @@ Public Class clTextFileReader
     End If
 
     If Not prmFile.Exists Then
-      Self.AddError(cstFileNotFound)
+      Var temp As String = prmFile.Path.ToString()
+      Self.AddError(cstFileNotFound + " " + temp)
       Return False
     End If
 
