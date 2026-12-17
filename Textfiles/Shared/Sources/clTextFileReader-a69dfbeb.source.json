@@ -1,7 +1,7 @@
 {
   "Version": 8,
   "Name": "clTextFileReader",
-  "Id": "3ff74be7-e561-485f-a62e-f0d285cba301",
+  "Id": "a69dfbeb-b215-46e1-9c4b-ce84f34f8446",
   "Kind": "Class",
   "BuildScope": "Application",
   "Namespace": "",
@@ -9,7 +9,7 @@
   "ParentModule": "",
   "ParentModuleId": "",
   "AvailableInDesigner": false,
-  "CodeFile": "clTextFileReader-3ff74be7.objobasic",
+  "CodeFile": "clTextFileReader-a69dfbeb.objobasic",
   "LayoutFile": "",
   "Notes": [
     {
