@@ -1,10 +1,10 @@
 {
   "Version": 8,
-  "Id": "e59a903b-7d81-4931-b7f1-8c991353be9b",
-  "Name": "TestWriters",
+  "Id": "9ec44a11-c336-4663-a8f7-73894ccd1629",
+  "Name": "DemoReader",
   "Type": "Desktop",
   "BuildSettings": {
-    "AppName": "",
+    "AppName": "DemoReader",
     "MajorVersion": 1,
     "MinorVersion": 0,
     "PatchVersion": 0,
@@ -15,7 +15,7 @@
     "IncludeODBCSupport": false,
     "IncludeVideoSupport": false,
     "WorkerProjectIds": [],
-    "DefaultWindow": "Window1",
+    "DefaultWindow": "wndMain",
     "DefaultWebPage": "",
     "WebRequestHandler": "",
     "DefaultMobilePage": ""

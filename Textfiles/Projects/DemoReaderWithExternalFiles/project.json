@@ -1,10 +1,10 @@
 {
   "Version": 8,
-  "Id": "9ec44a11-c336-4663-a8f7-73894ccd1629",
-  "Name": "lib-textfiles",
+  "Id": "ff5a45ea-06c9-4484-a8b8-260ea18a6a90",
+  "Name": "DemoReaderWithExternalFiles",
   "Type": "Desktop",
   "BuildSettings": {
-    "AppName": "lib-textfiles",
+    "AppName": "DemoReaderWithExternalFiles",
     "MajorVersion": 1,
     "MinorVersion": 0,
     "PatchVersion": 0,
@@ -15,7 +15,7 @@
     "IncludeODBCSupport": false,
     "IncludeVideoSupport": false,
     "WorkerProjectIds": [],
-    "DefaultWindow": "wndMain",
+    "DefaultWindow": "Window1",
     "DefaultWebPage": "",
     "WebRequestHandler": "",
     "DefaultMobilePage": ""

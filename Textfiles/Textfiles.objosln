@@ -3,25 +3,31 @@
   "Id": "c067722b-86eb-44be-82af-a8dde7bc0947",
   "Name": "lib-textfiles",
   "LastSavedStudioVersion": "26.12.2",
-  "ActiveProject": "testExternalFiles",
-  "ApplicationProjectId": "ff5a45ea-06c9-4484-a8b8-260ea18a6a90",
+  "ActiveProject": "ProjectForTests",
+  "ApplicationProjectId": "6f3fb1f5-9dbd-44ec-ac73-2568bb13074a",
   "Projects": [
     {
       "Id": "9ec44a11-c336-4663-a8f7-73894ccd1629",
-      "Path": "Projects/lib-textfiles",
-      "Name": "lib-textfiles",
+      "Path": "Projects/DemoReader",
+      "Name": "DemoReader",
       "Type": "Desktop"
     },
     {
       "Id": "ff5a45ea-06c9-4484-a8b8-260ea18a6a90",
-      "Path": "Projects/testExternalFiles",
-      "Name": "testExternalFiles",
+      "Path": "Projects/DemoReaderWithExternalFiles",
+      "Name": "DemoReaderWithExternalFiles",
       "Type": "Desktop"
     },
     {
       "Id": "e59a903b-7d81-4931-b7f1-8c991353be9b",
-      "Path": "Projects/TestWriters",
-      "Name": "TestWriters",
+      "Path": "Projects/DemoWriters",
+      "Name": "DemoWriters",
+      "Type": "Desktop"
+    },
+    {
+      "Id": "6f3fb1f5-9dbd-44ec-ac73-2568bb13074a",
+      "Path": "Projects/ProjectForTests",
+      "Name": "ProjectForTests",
       "Type": "Desktop"
     }
   ],

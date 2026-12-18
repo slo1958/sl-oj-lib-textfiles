@@ -1,0 +1,20 @@
+Public Class clIdentifierForTests Implements itfLineSorter
+
+
+      Function IdentifyLine(prmSource As String, prmSourceLineNumber As Integer) As clCSVFileReader.RowHandling
+    Pragma unused prmSourceLineNumber
+
+
+    If prmSource = "#" Then
+      Return RowHandling.Ignore
+
+    ElseIf prmSource.Left(1) = "#" Then
+      Return RowHandling.AddToMetaData # Metadata
+
+    Else
+      Return RowHandling.IsDataLIne # use line
+
+    End If
+
+      End Function
+End Class

@@ -1,0 +1,24 @@
+<MenuBar name="MainMenuBar">
+  <Menu name="fileMenu" text="File">
+    <MenuItem name="newItem" text="New" shortcut="Ctrl+N" />
+    <MenuItem name="openItem" text="Open" shortcut="Ctrl+O" />
+    <MenuSeparator />
+    <MenuItem name="saveItem" text="Save" shortcut="Ctrl+S" />
+    <MenuItem name="saveAsItem" text="Save As" />
+    <MenuSeparator />
+    <MenuItem name="quitItem" text="Quit" shortcut="Cmd+Q" role="Quit" />
+  </Menu>
+  <Menu name="editMenu" text="Edit" localisationKey="Objo.System.Menu.Edit">
+    <MenuItem name="undoItem" text="Undo" localisationKey="Objo.System.Menu.Undo" action="Undo" shortcut="Ctrl+Z" />
+    <MenuItem name="redoItem" text="Redo" localisationKey="Objo.System.Menu.Redo" action="Redo" shortcut="Ctrl+Y" />
+    <MenuSeparator />
+    <MenuItem name="cutItem" text="Cut" localisationKey="Objo.System.Menu.Cut" action="Cut" shortcut="Ctrl+X" />
+    <MenuItem name="copyItem" text="Copy" localisationKey="Objo.System.Menu.Copy" action="Copy" shortcut="Ctrl+C" />
+    <MenuItem name="pasteItem" text="Paste" localisationKey="Objo.System.Menu.Paste" action="Paste" shortcut="Ctrl+V" />
+    <MenuSeparator />
+    <MenuItem name="selectAllItem" text="Select All" localisationKey="Objo.System.Menu.SelectAll" action="SelectAll" shortcut="Ctrl+A" />
+  </Menu>
+  <Menu name="helpMenu" text="Help">
+    <MenuItem name="aboutItem" text="About" role="About" />
+  </Menu>
+</MenuBar>

@@ -1,12 +1,16 @@
 Public Class clTextFileWriterTests Inherits TestCase
-      Sub TestExample()
+    Public Sub Test_TextWriter_001()
 
     #
     # testing file writer
     #
-    Const cstFilename As String = "TESTFILE.CSV"
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
 
-    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+
 
     Var tw As New clTextFileWriter(fs)
 
@@ -20,8 +24,8 @@ Public Class clTextFileWriterTests Inherits TestCase
 
     Var expected As String = "hello world" + EndOfLine.Native
 
-    assert.equal(expected, actual)
+    assert.equal(expected, actual, testname)
 
 
-      End Sub
+    End Sub
 End Class

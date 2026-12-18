@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "clIdentifierForTests",
+  "Id": "4cbeb3c4-bc07-4e14-91c0-a810f716aa4e",
+  "Kind": "Class",
+  "BuildScope": "Test",
+  "Namespace": "",
+  "Folder": "",
+  "ParentModule": "TestHelpers",
+  "ParentModuleId": "234fc117-950e-4bf5-8455-46238ee4502c",
+  "AvailableInDesigner": false,
+  "CodeFile": "clIdentifierForTests-4cbeb3c4.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

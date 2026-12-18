@@ -3,6 +3,11 @@ Public Class clCSVFileReader Inherits clTextFileReader
     ## Updates the field separator
     Public Sub SetFieldSeparator(prmSeparatorChar As String)
 
+    If Self.ts <> Nothing Then
+      Throw New RuntimeException("Cannot update the field separator if the file is already opened.")
+    End If
+
+
     If prmSeparatorChar.Length <> 1 Then
       Self.AddError(cstSeparatorMustBeSingle)
       Return
@@ -21,6 +26,22 @@ Public Class clCSVFileReader Inherits clTextFileReader
     Private Property SeparatorCharacter As String
     ## Reads the next line and split fields using the defined separator.
     Public Function ReadFields() As string()
+
+    If Self.firstLineCache.Count > 0 Then
+      Var temp() As String
+      For Each s As String In Self.firstLineCache
+        temp.Append(s)
+
+      Next
+      Self.firstLineCache.Clear()
+
+      Return temp
+
+
+    End If
+
+
+
 
     Var tempStr As String
 
@@ -96,7 +117,12 @@ Public Class clCSVFileReader Inherits clTextFileReader
     ## Restore the default field separator
     Public Sub SetDefaultFieldSeparator()
 
-    If Locale.Current.DecimalSeparator = "," then
+    If Self.ts <> Nothing Then
+      Throw New RuntimeException("Cannot update the field separator if the file is already opened.")
+    End If
+
+
+    If Locale.Current.DecimalSeparator = "," Then
       Self.SeparatorCharacter = ";"
 
     Else
@@ -177,8 +203,13 @@ Public Class clCSVFileReader Inherits clTextFileReader
     End Function
     Private Property LineSorter As itfLineSorter = Nothing
     Public Sub SetLineSorter(prmSorter As itfLineSorter)
+    If Self.ts = Nothing Then
+      Self.LineSorter = prmSorter
 
-    Self.LineSorter = prmSorter
+    Else
+      Throw New RuntimeException("Cannot update the line sorter if the file is already opened.")
+
+    End If
 
     End Sub
     Private Property mMetaData() As string
@@ -214,6 +245,12 @@ Public Class clCSVFileReader Inherits clTextFileReader
     End Function
     Public Sub SetHeaderLineCount(prmLineCount As integer)
 
+
+    If Self.ts <> Nothing Then
+      Throw New RuntimeException("Cannot update the header count if the file is already opened.")
+    End If
+
+
     Self.mRemainingHeaderLineCount = prmLineCount
 
     return
@@ -225,6 +262,27 @@ Public Class clCSVFileReader Inherits clTextFileReader
     Public Function IgnoredLines() As string()
 
     Return Self.mIgnoredLines
+
+    End Function
+    ## Open the file. Used when the object is created without specifying the file
+    Public Override Function Open(prmFile As FileSystemItem) As Boolean
+
+    If Not Super.Open(prmFile) Then Return False
+
+    If Not Super.EndOfFile() Then
+      Self.firstLineCache = ReadFields()
+
+    End If
+
+    Return True
+
+    End Function
+    Private Property firstLineCache() As String
+    Public Override Function EndOfFile() As Boolean
+    If Self.firstLineCache.Count > 0 Then Return False
+
+    Return super.EndOfFile()
+
 
     End Function
 End Class

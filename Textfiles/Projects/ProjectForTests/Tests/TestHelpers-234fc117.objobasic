@@ -1,0 +1,28 @@
+Module TestHelpers
+
+    Public Function MakeBaseName(prmCurrentMethod As string) As string
+
+    Var arr() As String = prmCurrentMethod.Split(".")
+    Var temp As String
+
+    If arr.Count = 0 Then
+      temp = prmCurrentMethod
+    Else
+      temp = arr[arr.LastIndex]
+    End If
+
+    Return temp 
+
+
+    End Function
+    Public Function GetLocalFieldSeparator() As string
+
+    If Locale.Current.DecimalSeparator = "," Then
+      Return ";"
+
+    Else
+      Return ","
+
+    End If
+    End Function
+End Module

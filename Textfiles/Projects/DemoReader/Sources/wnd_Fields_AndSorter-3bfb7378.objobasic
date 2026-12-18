@@ -92,10 +92,19 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     # Opening the CSV file and configuring the reader
     #
-    Var ts2 As New clCSVFileReader(fs)
+    Var ts2 As New clCSVFileReader()
     ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
     ts2.SetLineSorter(Self)
     ts2.SetHeaderLineCount(2)
+
+    ts2.Open(fs)
+
+    columncount = 0
+    For Each s As String In ts2.GetLoadedHeaders()
+      columncount += 1
+      listbox2.SetHeaderText(columncount, s)
+
+    Next
 
     While Not ts2.EndOfFile()
       Linecount += 1
@@ -108,12 +117,7 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     Wend
 
-    columncount = 0
-    For Each s As String In ts2.GetLoadedHeaders()
-      columncount += 1
-      listbox2.SetHeaderText(columncount, s)
 
-    Next
 
     For Each s As String In ts2.MetaData()
       ListBox3.AddRow(s)
@@ -195,10 +199,24 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     # Opening the CSV file and configuring the reader
     #
-    Var ts2 As New clCSVFileReader(fs)
+    Var ts2 As New clCSVFileReader()
     ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
     ts2.SetLineSorter(Self)
     If prmExtractHeader Then ts2.SetHeaderLineCount(1)
+
+    ts2.Open(fs)
+
+    #
+    # When the file is opened, every before the first data line is loaded
+    #
+    If prmExtractHeader Then
+      ColumnCount = 0
+      For Each s As String In ts2.GetLoadedHeaders()
+        ColumnCount += 1
+        listbox2.SetHeaderText(ColumnCount, s)
+
+      Next
+    End If
 
     While Not ts2.EndOfFile()
       Linecount += 1
@@ -209,15 +227,6 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
       Next
 
     Wend
-
-    If prmExtractHeader Then
-      columncount = 0
-      For Each s As String In ts2.GetLoadedHeaders()
-        columncount += 1
-        listbox2.SetHeaderText(columncount, s)
-
-      Next
-    End If
 
     For Each s As String In ts2.MetaData()
       ListBox3.AddRow(s)
@@ -295,8 +304,10 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     # Opening the CSV file and configuring the reader
     #
-    Var ts2 As New clCSVFileReader(fs)
+    Var ts2 As New clCSVFileReader()
     ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+
+    ts2.Open(fs)
 
     While Not ts2.EndOfFile()
       Linecount += 1

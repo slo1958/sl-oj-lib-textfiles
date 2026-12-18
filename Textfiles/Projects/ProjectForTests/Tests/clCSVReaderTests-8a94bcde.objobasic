@@ -1,0 +1,282 @@
+Public Class clCSVReaderTests Inherits TestCase
+    Public Sub Test_CSVReader_001()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "AAA" + TestHelpers.GetLocalFieldSeparator() + "BBB" + EndOfLine.Native
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+
+    Var cs As New clCSVFileReader(fs)
+    Var act() As String = cs.ReadFields()
+    cs.Close()
+
+    Var exp() As String
+    exp.Append("AAA")
+    exp.Append("BBB")
+
+    assert.equal(exp, act, testname)
+
+    End Sub
+    Public Sub Test_CSVReader_002()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
+    sourceStr += "AAA" + TestHelpers.GetLocalFieldSeparator() + "BBB" + EndOfLine.Native
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+
+    Var cs As New clCSVFileReader()
+    cs.SetHeaderLineCount(1)
+    cs.Open(fs)
+
+    Var act1() As String = cs.ReadFields()
+    Var act2() As String = cs.GetLoadedHeaders()
+
+    cs.Close()
+
+    Var exp1() As String
+    exp1.Append("AAA")
+    exp1.Append("BBB")
+
+    Var exp2() As String
+    exp2.Append("Field1")
+    exp2.Append("Field2")
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+    Public Sub Test_CSVReader_003()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+
+    Var cs As New clCSVFileReader()
+    cs.SetHeaderLineCount(1)
+    cs.Open(fs)
+
+    Var act1() As String = cs.ReadFields()
+    Var act2() As String = cs.GetLoadedHeaders()
+
+    cs.Close()
+
+    Var exp1() As String
+
+
+    Var exp2() As String
+    exp2.Append("Field1")
+    exp2.Append("Field2")
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+    ## Test for empty file
+    Public Sub Test_CSVReader_004()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+
+    Var cs As New clCSVFileReader(fs)
+
+    Var act1() As String = cs.ReadFields()
+
+    cs.Close()
+
+    Var exp1() As String
+
+    assert.equal(exp1, act1, testname)
+
+    End Sub
+    Public Sub Test_CSVReader_005()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+
+    Var cs As New clCSVFileReader()
+    cs.SetHeaderLineCount(1)
+    cs.Open(fs)
+
+    Var act1() As String = cs.ReadFields()
+
+    cs.Close()
+
+    Var exp1() As String
+
+    assert.equal(exp1, act1, testname)
+
+    End Sub
+    Public Sub Test_CSVReader_006()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "#TestLine" + EndOfLine.Native
+    sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
+    sourceStr += "AAA" + TestHelpers.GetLocalFieldSeparator() + "BBB" + EndOfLine.Native
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+    Var ls As New TestHelpers.clIdentifierForTests()
+
+    Var cs As New clCSVFileReader()
+    cs.SetHeaderLineCount(1)
+    cs.SetLineSorter(ls)
+
+    cs.Open(fs)
+
+    Var act1() As String = cs.ReadFields()
+    Var act2() As String = cs.GetLoadedHeaders()
+
+    cs.Close()
+
+    Var exp1() As String
+    exp1.Append("AAA")
+    exp1.Append("BBB")
+
+    Var exp2() As String
+    exp2.Append("Field1")
+    exp2.Append("Field2")
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+    Public Sub Test_CSVReader_007()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "#TestLine" + EndOfLine.Native
+    sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+    Var ls As New TestHelpers.clIdentifierForTests()
+
+    Var cs As New clCSVFileReader()
+    cs.SetHeaderLineCount(1)
+    cs.SetLineSorter(ls)
+
+    cs.Open(fs)
+
+    Var act1() As String = cs.ReadFields()
+    Var act2() As String = cs.GetLoadedHeaders()
+
+    cs.Close()
+
+    Var exp1() As String
+
+    Var exp2() As String
+    exp2.Append("Field1")
+    exp2.Append("Field2")
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+    Public Sub Test_CSVReader_008()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "#TestLine" + EndOfLine.Native
+
+
+    Var ts As New TextStream(fs)
+    ts.Write(sourceStr)
+    ts.Close()
+
+    Var ls As New TestHelpers.clIdentifierForTests()
+
+    Var cs As New clCSVFileReader()
+    cs.SetHeaderLineCount(1)
+    cs.SetLineSorter(ls)
+
+    cs.Open(fs)
+
+    Var act1() As String = cs.ReadFields()
+    Var act2() As String = cs.GetLoadedHeaders()
+
+    cs.Close()
+
+    Var exp1() As String
+
+    Var exp2() As String
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+End Class

@@ -1,13 +1,16 @@
 Class clCSVFileWriterTests Inherits TestCase
-      Sub TestExample1()
+    Public Sub Test_CSVWriter_001()
     #
     # testing file writer
     # - no header
     # - quotes around field only when needed
     #
-    Const cstFilename As String = "TESTFILE.CSV"
 
-    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
 
 
     Var tw As New clCSVFileWriter(fs)
@@ -39,22 +42,25 @@ Class clCSVFileWriterTests Inherits TestCase
       +"Normal field" _
       +EndOfLine.Native
 
-    assert.equal(expected, actual)
+    assert.equal(expected, actual, testname)
 
     Return
 
 
-      End Sub
-    Sub TestExample2()
+    End Sub
+    Public Sub Test_CSVWriter_002()
     #
     # testing file writer
     # - no header
     # - always add quotes around field
     #
 
-    Const cstFilename As String = "TESTFILE.CSV"
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
 
-    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
 
     Var tw As New clCSVFileWriter(fs)
     Var fld() As String
@@ -87,22 +93,25 @@ Class clCSVFileWriterTests Inherits TestCase
       +"\"Normal field\"" _
       +EndOfLine.Native
 
-    assert.equal(expected, actual)
+    assert.equal(expected, actual, testname)
 
     Return
 
 
     End Sub
-    Sub TestExample3()
+    Public Sub Test_CSVWriter_003()
 
     #
     # testing file writer
     # - add header before opening
     # - quotes around field only when needed
     #
-    Const cstFilename As String = "TESTFILE.CSV"
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
 
-    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
 
 
     Var tw As New clCSVFileWriter()
@@ -154,22 +163,25 @@ Class clCSVFileWriterTests Inherits TestCase
       +"Normal field" _
       +EndOfLine.Native
 
-    assert.equal(expected, actual)
+    assert.equal(expected, actual,testname)
 
     Return
 
 
     End Sub
-    Sub TestExample4()
+    Public Sub Test_CSVWriter_004()
     #
     # testing file writer
     # - add header before opening
     # - always add quotes around field
     #
 
-    Const cstFilename As String = "TESTFILE.CSV"
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
 
-    Var fs As FileSystemItem = SpecialFolder.Desktop.Child(cstFilename)
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
 
     Var tw As New clCSVFileWriter()
     Var fld() As String
@@ -222,7 +234,7 @@ Class clCSVFileWriterTests Inherits TestCase
       +"\"Normal field\"" _
       +EndOfLine.Native
 
-    assert.equal(expected, actual)
+    assert.equal(expected, actual,testname)
 
     Return
 

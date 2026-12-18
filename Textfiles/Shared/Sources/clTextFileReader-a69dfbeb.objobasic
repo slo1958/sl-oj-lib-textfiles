@@ -33,6 +33,7 @@ Public Class clTextFileReader
 
     Self.ts = New TextStream(fs)
 
+    Return True
 
     End Function
     ## Reads the next line without splitting into fields
@@ -114,7 +115,7 @@ Public Class clTextFileReader
 
 
     End Sub
-    Private Property ts As TextStream
+    Protected Property ts As TextStream
     ## Closes the current file
     Public Sub Close()
 
