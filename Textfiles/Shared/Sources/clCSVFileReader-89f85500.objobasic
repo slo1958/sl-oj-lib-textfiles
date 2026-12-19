@@ -1,29 +1,6 @@
-Public Class clCSVFileReader Inherits clTextFileReader
+Public Class clCSVFileReader Inherits clTextFile
 
-    ## Updates the field separator
-    Public Sub SetFieldSeparator(prmSeparatorChar As String)
-
-    If Self.ts <> Nothing Then
-      Throw New RuntimeException("Cannot update the field separator if the file is already opened.")
-    End If
-
-
-    If prmSeparatorChar.Length <> 1 Then
-      Self.AddError(cstSeparatorMustBeSingle)
-      Return
-    End If
-
-    If prmSeparatorChar = cstDoubleQuote Then
-      Self.AddError(cstSeparatorNotQuote)
-      Return
-    End If
-
-    Self.SeparatorCharacter = prmSeparatorChar
-
-    Return
-
-    End Sub
-    Private Property SeparatorCharacter As String
+    Private Property mFieldSeparator As String
     ## Reads the next line and split fields using the defined separator.
     Public Function ReadFields() As string()
 
@@ -48,9 +25,9 @@ Public Class clCSVFileReader Inherits clTextFileReader
     If Self.LineSorter = Nothing Then
 
       While Not Self.EndOfFile()
-        tempStr = Self.internal_readline()
+        tempStr = Self.internal_readline(Self.mLineSeparator)
         Self.mSourceLineCounter += 1
-        Var tempArr() As String = Self.internal_splitline(tempStr, Self.SeparatorCharacter)
+        Var tempArr() As String = Self.internal_splitline(tempStr, Self.mFieldSeparator)
 
         If Self.mRemainingHeaderLineCount > 0 Then
           Self.mRemainingHeaderLineCount -= 1
@@ -71,7 +48,7 @@ Public Class clCSVFileReader Inherits clTextFileReader
     Else
 
       While Not Self.EndOfFile()
-        tempStr = Self.internal_readline()
+        tempStr = Self.internal_readline(Self.mLineSeparator)
         Self.mSourceLineCounter += 1
 
         Select Case LineSorter.IdentifyLine(tempStr, Self.mSourceLineCounter)
@@ -84,7 +61,7 @@ Public Class clCSVFileReader Inherits clTextFileReader
             Self.mIgnoredLines.Append(tempStr)
 
           Case RowHandling.IsDataLIne
-            Var tempArr() As String = Self.internal_splitline(tempStr, Self.SeparatorCharacter)
+            Var tempArr() As String = Self.internal_splitline(tempStr, Self.mFieldSeparator)
 
             If Self.mRemainingHeaderLineCount > 0 Then
               Self.mRemainingHeaderLineCount -= 1
@@ -114,35 +91,18 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
 
     End Function
-    ## Restore the default field separator
-    Public Sub SetDefaultFieldSeparator()
-
-    If Self.ts <> Nothing Then
-      Throw New RuntimeException("Cannot update the field separator if the file is already opened.")
-    End If
-
-
-    If Locale.Current.DecimalSeparator = "," Then
-      Self.SeparatorCharacter = ";"
-
-    Else
-      Self.SeparatorCharacter = ","
-
-    End If
-    End Sub
-    Protected Override Sub internal_DefaultConfiguration()
-
-    Super.internal_DefaultConfiguration()
-
-    Self.SetDefaultFieldSeparator()
+    Protected Sub internal_Setup()
 
     Self.mSourceLineCounter = 0
     Self.mDataLineCounter = 0
     Self.mIgnoredLineCounter = 0
-
-    Self.mRemainingHeaderLineCount = 0
-
     Self.mMetaData.Clear()
+
+
+    Self.mLineSeparator = clCSVConfiguration.DefaultLineSeparator()
+    Self.mQuoteCharacter = clCSVConfiguration.DefaultQuoteCharacter()
+    Self.mRemainingHeaderLineCount = 0
+    Self.mFieldSeparator = clCSVConfiguration.DefaultFieldSeparator()
 
     Return
 
@@ -168,10 +128,10 @@ Public Class clCSVFileReader Inherits clTextFileReader
         skipNext = False
 
       ElseIf gotQuote Then
-        If curch <> Self.QuoteCharacter Then
+        If curch <> Self.mQuoteCharacter Then
           currentBuffer += curch
 
-        ElseIf curch = Self.QuoteCharacter And nextch = Self.QuoteCharacter Then
+        ElseIf curch = Self.mQuoteCharacter And nextch = Self.mQuoteCharacter Then
           currentBuffer += curch
           skipNext = True
 
@@ -181,7 +141,7 @@ Public Class clCSVFileReader Inherits clTextFileReader
         End If
 
       Else
-        If curch = Self.QuoteCharacter Then
+        If curch = Self.mQuoteCharacter Then
           gotQuote = True
 
         ElseIf curch = prmSeparator Then
@@ -219,19 +179,16 @@ Public Class clCSVFileReader Inherits clTextFileReader
         IsDataLIne
     End Enum
     Private Property mHeaders() As String
-    Public Function GetLoadedHeaders() As string()
+    Public Function LoadedHeaders() As string()
+
     Return Self.mHeaders
 
     End Function
     Private Property mSourceLineCounter As integer
     Private Property mDataLineCounter As integer
-    Public Function DataLineCounter() As integer
+    Public Function CurrentLineNumber() As integer
 
     return self.mDataLineCounter
-    End Function
-    Public Function SourceLineCounter() As integer
-    Return Self.mSourceLineCounter
-
     End Function
     Public Function MetaData() As string()
 
@@ -239,22 +196,10 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
     End Function
     Private Property mIgnoredLineCounter As integer
-    Public Function IgnoredLineCounter() As integer
+    Public Function IgnoredLineCount() As integer
     Return Self.mIgnoredLineCounter
 
     End Function
-    Public Sub SetHeaderLineCount(prmLineCount As integer)
-
-
-    If Self.ts <> Nothing Then
-      Throw New RuntimeException("Cannot update the header count if the file is already opened.")
-    End If
-
-
-    Self.mRemainingHeaderLineCount = prmLineCount
-
-    return
-    End Sub
     Private Property mRemainingHeaderLineCount As integer
   Public Const cstSeparatorMustBeSingle As string = "Separator must be a single character"
   Public Const cstSeparatorNotQuote As string = "DoubleQuote cannot be used as field separator"
@@ -265,9 +210,9 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
     End Function
     ## Open the file. Used when the object is created without specifying the file
-    Public Override Function Open(prmFile As FileSystemItem) As Boolean
+    Public Function Open(prmFile As FileSystemItem) As Boolean
 
-    If Not Super.Open(prmFile) Then Return False
+    If Not Super.OpenRead(prmFile) Then Return False
 
     If Not Super.EndOfFile() Then
       Self.firstLineCache = ReadFields()
@@ -285,4 +230,110 @@ Public Class clCSVFileReader Inherits clTextFileReader
 
 
     End Function
+    Protected Function internal_readline(prmLineSeparatoring As string) As string
+
+    Var gotQuote As Boolean = False
+    Var gotLine As Boolean = False
+    Var currentBuffer As String
+
+    While Not (gotLine or self.EndOfFile())
+      Var ch As String = ts.ReadCharacter()
+
+      # handling of escaped quotes
+
+      If gotQuote Then
+        If ch = Self.mQuoteCharacter And ts.PeekCharacter() = Self.mQuoteCharacter Then
+          currentBuffer += ch + ts.ReadCharacter()
+
+        Else
+          If ch = Self.mQuoteCharacter Then gotQuote = False
+
+          currentBuffer += ch
+
+        End If
+
+      ElseIf ch = Self.mQuoteCharacter Then
+        gotQuote = True
+        currentBuffer += ch
+
+      ElseIf ch = prmLineSeparatoring.Left(1) Then # first character of line ending
+        If prmLineSeparatoring.Length = 1 Then
+          gotLine = True
+        ElseIf ch + ts.PeekCharacter() = prmLineSeparatoring Then # suppport two character line ending, not more
+          _ = ts.ReadCharacter() # remove the character from the buffer
+          gotLine = True
+        End If
+
+      Else
+        currentBuffer += ch
+
+      End If
+
+    Wend
+
+    Return currentBuffer
+
+
+    End Function
+    Protected Sub internal_load_configuration(prmConfig As clCSVConfiguration)
+
+    If prmConfig = Nothing Then Return
+
+    Self.mLineSeparator = prmConfig.LineSeparator()
+    Self.mQuoteCharacter = prmConfig.QuoteCharacter()
+    Self.mRemainingHeaderLineCount = prmConfig.HeaderLineCount()
+    Self.mFieldSeparator = prmConfig.FieldSeparator()
+
+    Return
+
+    End Sub
+    Public Sub Configure(prmConfig As clCSVConfiguration)
+
+    If Self.ts <> Nothing Then
+      Throw New RuntimeException("Cannot update the configuration if the file is already opened.")
+    End If
+
+    If prmConfig = Nothing Then Return
+
+    Self.internal_load_configuration(prmConfig)
+
+    Return
+
+    End Sub
+    Public Const cstFileNotFound As string = "File not found"
+    Public Const cstFileIsFolder As string = "File is a folder"
+    Public Const cstInvalidFileSystemRef As string = "Invalid filesystem reference"
+    Public Const cstInvalidEndOfLine As string = "Invalid end of line, using plateform default"
+    Protected Property mLineSeparator As String
+    Protected Property mQuoteCharacter As String
+    Constructor()
+
+    Super.Constructor()
+
+    Self.internal_Setup()
+
+    End Constructor
+    Public Constructor(prmFile As FileSystemItem, Optional prmSorter As itfLineSorter = Nothing)
+
+    Super.Constructor()
+
+    Self.internal_Setup()
+
+    If prmSorter <> Nothing Then Self.SetLineSorter(prmSorter)
+
+    Self.Open(prmfile)
+
+    End Constructor
+    Public Constructor(prmFile As FileSystemItem, prmConfig As clCSVConfiguration, Optional prmSorter As itfLineSorter = Nothing)
+
+    Super.Constructor()
+
+    Self.internal_Setup()
+    Self.internal_load_configuration(prmConfig)
+
+    If prmSorter <> Nothing Then Self.SetLineSorter(prmSorter)
+
+    Self.Open(prmfile)
+
+    End Constructor
 End Class

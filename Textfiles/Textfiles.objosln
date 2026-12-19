@@ -33,8 +33,7 @@
   ],
   "EmptyFolders": [
     "sl-oj-lib-textfiles",
-    "sl-oj-lib-textfiles/Readers",
-    "sl-oj-lib-textfiles/Writers"
+    "sl-oj-lib-textfiles/CSVFiles"
   ],
   "AiCustomInstructions": ""
 }

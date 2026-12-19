@@ -1,4 +1,5 @@
 Class clCSVFileWriterTests Inherits TestCase
+    ## Test quoting mechanism
     Public Sub Test_CSVWriter_001()
     #
     # testing file writer
@@ -28,9 +29,9 @@ Class clCSVFileWriterTests Inherits TestCase
 
     tw.Close()
 
-    Var ts As New TextStream(fs)
-    Var actual As String = ts.ReadAll()
-    ts.Close()
+    Var tx As New TextStream(fs)
+    Var actual As String = tx.ReadAll()
+    tx.Close()
 
     #"hello ""world";"Nice
     #Comment ";Another;line
@@ -48,6 +49,7 @@ Class clCSVFileWriterTests Inherits TestCase
 
 
     End Sub
+    ## Test mandatory quotes
     Public Sub Test_CSVWriter_002()
     #
     # testing file writer
@@ -61,11 +63,11 @@ Class clCSVFileWriterTests Inherits TestCase
     Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
     If fs.Exists Then fs.Delete()
 
+    Var cw As New clCSVConfiguration()
+    cw.SetFieldSeparator("", True)
 
-    Var tw As New clCSVFileWriter(fs)
+    Var tw As New clCSVFileWriter(fs, cw)
     Var fld() As String
-
-    tw.SetFieldSeparator("", True)
 
     Var currentFieldSeparator As String = tw.GetFieldSeparator()
 
@@ -79,9 +81,9 @@ Class clCSVFileWriterTests Inherits TestCase
 
     tw.Close()
 
-    Var ts As New TextStream(fs)
-    Var actual As String = ts.ReadAll()
-    ts.Close()
+    Var tx As New TextStream(fs)
+    Var actual As String = tx.ReadAll()
+    tx.Close()
 
     #"hello ""world";"Nice
     #Comment ";Another;line
@@ -112,8 +114,6 @@ Class clCSVFileWriterTests Inherits TestCase
     Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
     If fs.Exists Then fs.Delete()
 
-
-
     Var tw As New clCSVFileWriter()
     Var fld() As String
 
@@ -140,9 +140,9 @@ Class clCSVFileWriterTests Inherits TestCase
 
     tw.Close()
 
-    Var ts As New TextStream(fs)
-    Var actual As String = ts.ReadAll()
-    ts.Close()
+    Var tx As New TextStream(fs)
+    Var actual As String = tx.ReadAll()
+    tx.Close()
 
     #"hello ""world";"Nice
     #Comment ";Another;line
@@ -183,10 +183,13 @@ Class clCSVFileWriterTests Inherits TestCase
     If fs.Exists Then fs.Delete()
 
 
+    Var cw As New clCSVConfiguration()
+    cw.SetFieldSeparator("", True)
+
     Var tw As New clCSVFileWriter()
+    tw.Configure(cw)
     Var fld() As String
 
-    tw.SetFieldSeparator("", True)
 
     Var currentFieldSeparator As String = tw.GetFieldSeparator()
 
@@ -197,9 +200,9 @@ Class clCSVFileWriterTests Inherits TestCase
     fld.Append("Field4")
     fld.Append("Field5")
 
-    tw.AddHeaders(fld)
 
     tw.Open(fs)
+    tw.AddHeaders(fld)
 
     fld.Clear()
     fld.Append("hello \"world") # test adding quote because of " in field
@@ -211,9 +214,9 @@ Class clCSVFileWriterTests Inherits TestCase
 
     tw.Close()
 
-    Var ts As New TextStream(fs)
-    Var actual As String = ts.ReadAll()
-    ts.Close()
+    Var tx As New TextStream(fs)
+    Var actual As String = tx.ReadAll()
+    tx.Close()
 
     #"hello ""world";"Nice
     #Comment ";Another;line

@@ -1,0 +1,5 @@
+Class NewTests Inherits TestCase
+      Sub TestExample()
+    Assert.True(True)
+      End Sub
+End Class

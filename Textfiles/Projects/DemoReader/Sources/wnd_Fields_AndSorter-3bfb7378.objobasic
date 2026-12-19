@@ -92,15 +92,19 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     # Opening the CSV file and configuring the reader
     #
+    Var cs2 As New clCSVConfiguration()
+    cs2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+    cs2.SetHeaderLineCount(2)
+
+
     Var ts2 As New clCSVFileReader()
-    ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
     ts2.SetLineSorter(Self)
-    ts2.SetHeaderLineCount(2)
+    ts2.Configure(cs2)
 
     ts2.Open(fs)
 
     columncount = 0
-    For Each s As String In ts2.GetLoadedHeaders()
+    For Each s As String In ts2.LoadedHeaders()
       columncount += 1
       listbox2.SetHeaderText(columncount, s)
 
@@ -199,10 +203,13 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     # Opening the CSV file and configuring the reader
     #
+    Var cs2 As New clCSVConfiguration()
+    cs2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+    If prmExtractHeader Then cs2.SetHeaderLineCount(1)
+
     Var ts2 As New clCSVFileReader()
-    ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+    ts2.Configure(cs2)
     ts2.SetLineSorter(Self)
-    If prmExtractHeader Then ts2.SetHeaderLineCount(1)
 
     ts2.Open(fs)
 
@@ -211,7 +218,7 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     If prmExtractHeader Then
       ColumnCount = 0
-      For Each s As String In ts2.GetLoadedHeaders()
+      For Each s As String In ts2.LoadedHeaders()
         ColumnCount += 1
         listbox2.SetHeaderText(ColumnCount, s)
 
@@ -304,9 +311,11 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     #
     # Opening the CSV file and configuring the reader
     #
-    Var ts2 As New clCSVFileReader()
-    ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+    Var cs2 As New clCSVConfiguration()
+    cs2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
 
+    Var ts2 As New clCSVFileReader()
+    ts2.Configure(cs2)
     ts2.Open(fs)
 
     While Not ts2.EndOfFile()

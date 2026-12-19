@@ -1,0 +1,16 @@
+{
+  "Version": 8,
+  "Name": "clCSVConfiguration",
+  "Id": "8010574d-dc6b-4bd3-80d6-b9a7f7c2441d",
+  "Kind": "Class",
+  "BuildScope": "Application",
+  "Namespace": "",
+  "Folder": "sl-oj-lib-textfiles/CSVFiles",
+  "ParentModule": "",
+  "ParentModuleId": "",
+  "AvailableInDesigner": false,
+  "CodeFile": "clCSVConfiguration-8010574d.objobasic",
+  "LayoutFile": "",
+  "Notes": [],
+  "InspectorBehaviour": []
+}

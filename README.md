@@ -1,62 +1,41 @@
 # sl-oj-lib-textfiles
-Document updated 2026-12-08
+Document updated 2026-12-19
 Objo version: 26.11.8
-Library version: 0.0
+Library version: 0.4
 
 ## Read and write CSV, TSV, ..
 
 This repository contains the library, under 'Shared' and a test project under Projects.
 
-Note: Writers will come in a future version.
-
 ## The library
 
-### The Text file reader class: clTextFileReader
-This class implement a reader for a text file. The main difference with the default text reader provided by the standard textStream object is the handling of CR or LF within a line.
-The standard textStream will treat CR and/or LF as a line ending, while the provded reader will treat CR and/or LF as part of the line if they are surrounded by double-quotes. 
+### The TextFile information class: clTextFile
+This class is used to open and close the text file. It is the parent of the CSVReader and the CSVWriter.
 
-Reading a text file with a TextStream object is typically:
+### The CSV Configuration class: clCSVConfiguration
 
-The code is very similar to the part using the standard reader of TextStream:
+An object of this class is used to pass configuration parameters to the CSVReader or the CSVWriter
 
-```objo
-Var ts1 As New TextStream(fs)
 
-While Not ts1.EndOfFile
-  linecount += 1
-  Var index As Integer = listbox1.AddRow(linecount.ToString())
-  Listbox1.SetCellText(index, 1, ts1.ReadLine())
+| Parameter          | Default             | Role                                  | Limited to |
+|--------------------|---------------------|---------------------------------------|:-----------|
+| AllFieldsWithQuote | False               | All fields are surrounded with quotes | Writer     |
+| HeaderLineCount    | 0                   | Number of lines to use as header      | Reader     |
+| LineSeparator      | Depends on platform | Line separator                        | -          |
+| QuoteCharacter     | "                   | Quote                                 | -          |
+| FieldSeparator     | , or ;              | Field separator                       | -          |
+|                    |                     |                                       |            |
 
-Wend
-
-ts1.Close()
-```
-When the file contains CR and/or in the data rows, as line 2 and line 3 in this example,this gives:
-
-![Using TextStream](assets/Using%20TextStream.png)
-
-The following code, used in the examples, 
-
-```objo
-
-Var ts2 As New clTextFileReader(fs)
-
-While Not ts2.EndOfFile()
-  linecount += 1
-  Var index As Integer = Listbox2.AddRow(linecount.ToString())
-  listbox2.SetCellText(index, 1, ts2.ReadLine())
-Wend
-
-ts2.Close()
-```
-The CR and/or LF are retainde in the data lines:
-![Using TextFileReader](assets/Using%20TextFileReader.png)
 
 
 ### The CSV file reader class: clCSVFileReader
-The class clCSVFileReader goes one step further to help extract data from a CSV file:
 
-- Preserves the behaviour of clTextFileReader regarding CR and LF
+#### Handling of LineEnd
+The standard textStream will treat CR and/or LF as a line ending, while the provided reader will treat CR and/or LF as part of the line if they are surrounded by double-quotes. 
+
+#### Handling of field separator and double-quote
+Beside handling CR and or LF characters as described above, the CSVReader will:
+
 - Split each line into fields
 - Remove double quote around fields but properly preserve an escaped double quote
 - Retains header fields on one or multiple rows
@@ -120,17 +99,18 @@ If the number of header rows is defined, the value of the headers are accumulate
 The field headers are retrieved using the following statement, assuming ts2 is an object of clCSVFileReader:
 
 ```objo
-var headers() as string = ts2.GetLoadedHeaders()
+var headers() as string = ts2.LoadedHeaders()
 
 ```
 
 The followig example sets the number of header rows and assigns a sorter, in this case the calling object is implementing itfLineSorter, so we use 'self':
 
 ```objo
-Var ts2 As New clCSVFileReader(fs)
-ts2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
-ts2.SetLineSorter(Self)
-ts2.SetHeaderLineCount(1)
+Var cs2 as new clCSVConfiguration()
+cs2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
+cs2.SetHeaderLineCount(1)
+
+Var ts2 As New clCSVFileReader(fs, cs2, self)
 ```
 
 ![Using CSVReader01](assets/Using%20CSVReader01.png)
@@ -145,19 +125,93 @@ When someone export the file below to a CSV file, the header appears on two line
 The CSV reader is configured as follow:
 
 ```objo
-Var ts2 As New clCSVFileReader(fs)
+var cs2 as New clCSVConfiguration()
 # default will set separator to ';' if decimal separator is ','
-ts2.SetFieldSeparator(",") 
+cs2.SetFieldSeparator(",") 
+cs2.SetHeaderLineCount(2)
+
+# another way to create the CSVReader and open the file
+Var ts2 As New clCSVFileReader()
+ts2.Configure(cs2)
 ts2.SetLineSorter(Self)
-ts2.SetHeaderLineCount(2)
+
+ts2.open(fs)
 ```
 
 Note that the line sorter and the handling of header are distinct features. If the source file does not contain anything disturbing the organisation in fields, the following configuration is enough:
 
 ```objo
-Var ts2 As New clCSVFileReader(fs)
+var cs2 as New clCSVConfiguration()
 # default will set separator to ';' if decimal separator is ','
-ts2.SetFieldSeparator(",") 
-ts2.SetHeaderLineCount(2)
+cs2.SetFieldSeparator(",") 
+cs2.SetHeaderLineCount(2)
+
+Var ts2 As New clCSVFileReader(fs, cs2)
 ```
 ![Example 3 header rows](assets/Example%203%20header%20rows.png)
+
+### The CSV file writer class: clCSVFileWriter
+
+The CSVWriter shares the CSV configuration object used in by the CSVReader.
+
+Once the object is created, the header may be added before or after the file is opened. 
+A header is added by calling AddHeaders().
+Each call generates a header line, so usually a single call is enough.
+If the method is called before the file is opened, the headers are cached and written when the file is opened.
+
+Adding a header while the object has already started to write data rows, by calling WriteFields(), has not effect.
+
+example:
+
+```objo
+
+var cs as New clCSVConfiguration()
+cs.SetAllFieldsWithQuote(True)
+
+Var tw As New clCSVFileWriter()
+
+
+Var fld() As String
+
+# create the header
+fld.Clear()
+fld.Append("Field1")
+fld.Append("Field2")
+fld.Append("Field3")
+fld.Append("Field4")
+fld.Append("Field5")
+
+tw.AddHeaders(fld)
+
+tw.Open(fs,cs) # this shoule cause the header to be written
+
+```
+
+
+To write unformatted line before the header (something the reader with a proper line sorter will intrepret as metadata)
+
+```objo
+
+Var tw As New clCSVFileWriter()
+
+Var fld() As String
+
+# create the header
+fld.Clear()
+....
+tw.AddHeaders(fld)
+
+# add metadata
+tw.AddMetaData("#File created: " + DateTime.Now.ToSQLDateTime())
+...
+tw.open(fs)
+
+```
+
+Once the object is created, metadata may be added before or after the file is opened. 
+
+A header is added by calling AddHeaders().
+Each call to AddMetadata() creates one line.
+If the method is called before the file is opened, the metadata are cached and written when the file is opened, before writing the header.
+
+Adding  metadata while the object has already started to write data rows, by calling WriteFields(), has not effect.

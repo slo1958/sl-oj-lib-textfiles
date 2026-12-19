@@ -1,13 +1,5 @@
 Public Class wndMain Inherits Window
 
-    Sub Button1_Pressed()
-    Var wnd As New wnd_Std_Versus_TextFileReader
-    wnd.Show()
-
-
-
-
-    End Sub
   Sub Button2_Pressed()
     Var wnd As New wnd_Fields_AndSorter
     wnd.SetExample(0)

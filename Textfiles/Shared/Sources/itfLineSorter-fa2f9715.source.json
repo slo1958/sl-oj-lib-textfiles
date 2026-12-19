@@ -5,7 +5,7 @@
   "Kind": "Interface",
   "BuildScope": "Application",
   "Namespace": "",
-  "Folder": "sl-oj-lib-textfiles/Readers",
+  "Folder": "sl-oj-lib-textfiles/CSVFiles",
   "ParentModule": "",
   "ParentModuleId": "",
   "AvailableInDesigner": false,

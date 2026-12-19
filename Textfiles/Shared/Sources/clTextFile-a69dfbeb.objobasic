@@ -1,0 +1,93 @@
+Public Class clTextFile
+
+    ## Open the file. Used when the object is created without specifying the file
+    Public Function OpenRead(prmFile As FileSystemItem) As Boolean
+
+    If prmFile = Nothing Then
+      Self.AddError(cstInvalidFileSystemRef)
+      Return False
+    End If
+
+    If Not prmFile.Exists Then
+      Var temp As String = prmFile.Path.ToString()
+      Self.AddError(cstFileNotFound + " " + temp)
+      Return False
+    End If
+
+    If prmFile.IsFolder Then
+      Self.AddError(cstFileIsFolder)
+
+      Return False
+    End If
+
+    Self.fs = prmFile
+
+    Self.ts = New TextStream(fs)
+
+    Return True
+
+    End Function
+    ## Found end of file
+    Public Function EndOfFile() As Boolean
+
+    If Self.ts = Nothing Then Return True
+
+    Return Self.ts.EndOfFile
+
+
+    End Function
+    Private Property fs As FileSystemItem
+    Protected Property ts As TextStream
+    ## Closes the current file
+    Public Sub Close()
+
+    If Self.ts = Nothing Then Return
+
+    Self.ts.Close()
+    Self.ts = Nothing
+
+
+    End Sub
+    Constructor()
+
+    Self.fs = Nothing
+    Self.ts = Nothing
+    self.mLastError = ""
+
+    Return
+
+    End Constructor
+  Public Const cstFileNotFound As string = "File not found"
+  Public Const cstFileIsFolder As string = "File is a folder"
+    Protected Property mLastError As String
+  Public Const cstInvalidFileSystemRef As string = "Invalid filesystem reference"
+    Public Function LastError() As string
+
+    Return Self.mLastError
+
+    End Function
+    Protected Sub AddError(msg As string)
+
+    If Self.mLastError.Length > 0 Then Self.mLastError += ";"
+
+    Self.mLastError = Self.mLastError + msg
+
+    Return
+
+    End Sub
+    ## Open the file. Used when the object is created without specifying the file
+    Public Function OpenWrite(prmFile As FileSystemItem) As Boolean
+
+    If prmFile = Nothing Then Return False
+    If prmFile.IsFolder Then Return False
+
+    If prmFile.Exists Then prmFile.Delete()
+
+    Self.fs = prmFile
+
+    Self.ts = New TextStream(fs)
+
+    Return True
+
+    End Function
+End Class

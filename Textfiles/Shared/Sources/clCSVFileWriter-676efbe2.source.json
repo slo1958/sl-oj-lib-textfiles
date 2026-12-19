@@ -5,7 +5,7 @@
   "Kind": "Class",
   "BuildScope": "Application",
   "Namespace": "",
-  "Folder": "sl-oj-lib-textfiles/Writers",
+  "Folder": "sl-oj-lib-textfiles/CSVFiles",
   "ParentModule": "",
   "ParentModuleId": "",
   "AvailableInDesigner": false,

@@ -1,7 +1,7 @@
 {
   "Version": 8,
-  "Name": "clTextFileWriterTests",
-  "Id": "408af69f-2487-44a5-b090-78ac9dd57f01",
+  "Name": "NewTests",
+  "Id": "047e9dd7-f172-4569-99de-6325069f2558",
   "Kind": "Class",
   "BuildScope": "Test",
   "Namespace": "",
@@ -9,7 +9,7 @@
   "ParentModule": "",
   "ParentModuleId": "",
   "AvailableInDesigner": false,
-  "CodeFile": "clTextFileWriterTests-408af69f.objobasic",
+  "CodeFile": "NewTests-047e9dd7.objobasic",
   "LayoutFile": "",
   "Notes": [],
   "InspectorBehaviour": []

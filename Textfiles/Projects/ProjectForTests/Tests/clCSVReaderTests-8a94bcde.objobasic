@@ -1,4 +1,5 @@
 Public Class clCSVReaderTests Inherits TestCase
+    ## Simple single row CSV file, no header, no filtering
     Public Sub Test_CSVReader_001()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -10,14 +11,14 @@ Public Class clCSVReaderTests Inherits TestCase
     Var sourceStr As String
     sourceStr += "AAA" + TestHelpers.GetLocalFieldSeparator() + "BBB" + EndOfLine.Native
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
+
+
+    Var ts As New clCSVFileReader(fs)
+    Var act() As String = ts.ReadFields()
     ts.Close()
-
-
-    Var cs As New clCSVFileReader(fs)
-    Var act() As String = cs.ReadFields()
-    cs.Close()
 
     Var exp() As String
     exp.Append("AAA")
@@ -26,6 +27,7 @@ Public Class clCSVReaderTests Inherits TestCase
     assert.equal(exp, act, testname)
 
     End Sub
+    ## Simple single row CSV file, with header, no filtering
     Public Sub Test_CSVReader_002()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -38,19 +40,21 @@ Public Class clCSVReaderTests Inherits TestCase
     sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
     sourceStr += "AAA" + TestHelpers.GetLocalFieldSeparator() + "BBB" + EndOfLine.Native
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
-    ts.Close()
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
 
-
-    Var cs As New clCSVFileReader()
+    Var cs As New clCSVConfiguration()
     cs.SetHeaderLineCount(1)
-    cs.Open(fs)
 
-    Var act1() As String = cs.ReadFields()
-    Var act2() As String = cs.GetLoadedHeaders()
+    Var ts As New clCSVFileReader()
+    ts.Configure(cs)
+    ts.Open(fs)
 
-    cs.Close()
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
+
+    ts.Close()
 
     Var exp1() As String
     exp1.Append("AAA")
@@ -65,6 +69,7 @@ Public Class clCSVReaderTests Inherits TestCase
     assert.equal(exp2, act2, testname)
 
     End Sub
+    ## Empty CSV file, with header, no filtering
     Public Sub Test_CSVReader_003()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -76,19 +81,19 @@ Public Class clCSVReaderTests Inherits TestCase
     Var sourceStr As String
     sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
-    ts.Close()
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
 
-
-    Var cs As New clCSVFileReader()
+    Var cs As New clCSVConfiguration()
     cs.SetHeaderLineCount(1)
-    cs.Open(fs)
 
-    Var act1() As String = cs.ReadFields()
-    Var act2() As String = cs.GetLoadedHeaders()
+    Var ts As New clCSVFileReader(fs, cs)
 
-    cs.Close()
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
+
+    ts.Close()
 
     Var exp1() As String
 
@@ -102,7 +107,7 @@ Public Class clCSVReaderTests Inherits TestCase
     assert.equal(exp2, act2, testname)
 
     End Sub
-    ## Test for empty file
+    ## Test for empty file, no header
     Public Sub Test_CSVReader_004()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -113,22 +118,23 @@ Public Class clCSVReaderTests Inherits TestCase
 
     Var sourceStr As String
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
+
+
+    Var ts As New clCSVFileReader(fs)
+
+    Var act1() As String = ts.ReadFields()
+
     ts.Close()
-
-
-    Var cs As New clCSVFileReader(fs)
-
-    Var act1() As String = cs.ReadFields()
-
-    cs.Close()
 
     Var exp1() As String
 
     assert.equal(exp1, act1, testname)
 
     End Sub
+    ## Test for empty file, expecting header
     Public Sub Test_CSVReader_005()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -139,25 +145,25 @@ Public Class clCSVReaderTests Inherits TestCase
 
     Var sourceStr As String
 
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
-    ts.Close()
-
-
-    Var cs As New clCSVFileReader()
+    Var cs As New clCSVConfiguration()
     cs.SetHeaderLineCount(1)
-    cs.Open(fs)
 
-    Var act1() As String = cs.ReadFields()
+    Var ts As New clCSVFileReader(fs, cs)
 
-    cs.Close()
+    Var act1() As String = ts.ReadFields()
+
+    ts.Close()
 
     Var exp1() As String
 
     assert.equal(exp1, act1, testname)
 
     End Sub
+    ## Simple single row CSV file, with header, and filtering
     Public Sub Test_CSVReader_006()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -171,22 +177,26 @@ Public Class clCSVReaderTests Inherits TestCase
     sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
     sourceStr += "AAA" + TestHelpers.GetLocalFieldSeparator() + "BBB" + EndOfLine.Native
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
-    ts.Close()
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
 
     Var ls As New TestHelpers.clIdentifierForTests()
 
-    Var cs As New clCSVFileReader()
+
+    Var cs As New clCSVConfiguration()
     cs.SetHeaderLineCount(1)
-    cs.SetLineSorter(ls)
 
-    cs.Open(fs)
+    Var ts As New clCSVFileReader()
+    ts.Configure(cs)
+    ts.SetLineSorter(ls)
 
-    Var act1() As String = cs.ReadFields()
-    Var act2() As String = cs.GetLoadedHeaders()
+    ts.Open(fs)
 
-    cs.Close()
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
+
+    ts.Close()
 
     Var exp1() As String
     exp1.Append("AAA")
@@ -201,6 +211,7 @@ Public Class clCSVReaderTests Inherits TestCase
     assert.equal(exp2, act2, testname)
 
     End Sub
+    ## Simple zero row CSV file, with header, and filtering
     Public Sub Test_CSVReader_007()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -213,22 +224,25 @@ Public Class clCSVReaderTests Inherits TestCase
     sourceStr += "#TestLine" + EndOfLine.Native
     sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
-    ts.Close()
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
 
     Var ls As New TestHelpers.clIdentifierForTests()
 
-    Var cs As New clCSVFileReader()
+    Var cs As New clCSVConfiguration()
     cs.SetHeaderLineCount(1)
-    cs.SetLineSorter(ls)
 
-    cs.Open(fs)
+    Var ts As New clCSVFileReader()
+    ts.SetLineSorter(ls)
+    ts.Configure(cs)
 
-    Var act1() As String = cs.ReadFields()
-    Var act2() As String = cs.GetLoadedHeaders()
+    ts.Open(fs)
 
-    cs.Close()
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
+
+    ts.Close()
 
     Var exp1() As String
 
@@ -241,6 +255,7 @@ Public Class clCSVReaderTests Inherits TestCase
     assert.equal(exp2, act2, testname)
 
     End Sub
+    ## Empty CSV file, with header, and filtering
     Public Sub Test_CSVReader_008()
 
     Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
@@ -253,26 +268,119 @@ Public Class clCSVReaderTests Inherits TestCase
     sourceStr += "#TestLine" + EndOfLine.Native
 
 
-    Var ts As New TextStream(fs)
-    ts.Write(sourceStr)
-    ts.Close()
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
 
     Var ls As New TestHelpers.clIdentifierForTests()
 
-    Var cs As New clCSVFileReader()
+    Var cs As New clCSVConfiguration()
     cs.SetHeaderLineCount(1)
-    cs.SetLineSorter(ls)
 
-    cs.Open(fs)
+    Var ts As New clCSVFileReader(fs, cs, ls)
 
-    Var act1() As String = cs.ReadFields()
-    Var act2() As String = cs.GetLoadedHeaders()
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
 
-    cs.Close()
+    ts.Close()
 
     Var exp1() As String
 
     Var exp2() As String
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+    ## Test handling of linefeed in a field
+    Public Sub Test_CSVReader_009()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "#TestLine" + EndOfLine.Native
+    sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
+    sourceStr += "\"AAA" + chr(10) + "BBB\"" + TestHelpers.GetLocalFieldSeparator() + "CCC" + EndOfLine.Native
+
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
+
+    Var ls As New TestHelpers.clIdentifierForTests()
+
+    Var cs As New clCSVConfiguration()
+    cs.SetHeaderLineCount(1)
+
+    Var ts As New clCSVFileReader()
+    ts.Configure(cs)
+    ts.SetLineSorter(ls)
+
+    ts.Open(fs)
+
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
+
+    ts.Close()
+
+    Var exp1() As String
+    exp1.Append("AAA" + chr(10) + "BBB")
+    exp1.Append("CCC")
+
+    Var exp2() As String
+    exp2.Append("Field1")
+    exp2.Append("Field2")
+
+    assert.equal(exp1, act1, testname)
+
+    assert.equal(exp2, act2, testname)
+
+    End Sub
+    ## Test handling of carriage return in a field
+    Public Sub Test_CSVReader_010()
+
+    Var testname As String = TestHelpers.MakeBaseName(CurrentMethodName())
+    Var filename As String = testname + ".csv"
+
+    Var fs As FileSystemItem = SpecialFolder.Temporary.Child(filename)
+    If fs.Exists Then fs.Delete()
+
+    Var sourceStr As String
+    sourceStr += "#TestLine" + EndOfLine.Native
+    sourceStr += "Field1" + TestHelpers.GetLocalFieldSeparator() + "Field2" + EndOfLine.Native
+    sourceStr += "\"AAA" + chr(13) + "BBB\"" + TestHelpers.GetLocalFieldSeparator() + "CCC" + EndOfLine.Native
+
+    Var tx As New TextStream(fs)
+    tx.Write(sourceStr)
+    tx.Close()
+
+    Var ls As New TestHelpers.clIdentifierForTests()
+
+    Var cs As New clCSVConfiguration()
+    cs.SetHeaderLineCount(1)
+
+    Var ts As New clCSVFileReader()
+    ts.Configure(cs)
+    ts.SetLineSorter(ls)
+
+    ts.Open(fs)
+
+    Var act1() As String = ts.ReadFields()
+    Var act2() As String = ts.LoadedHeaders()
+
+    ts.Close()
+
+    Var exp1() As String
+    exp1.Append("AAA" + chr(13) + "BBB")
+    exp1.Append("CCC")
+
+    Var exp2() As String
+    exp2.Append("Field1")
+    exp2.Append("Field2")
 
     assert.equal(exp1, act1, testname)
 

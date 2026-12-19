@@ -1,4 +1,4 @@
-Public Class clCSVFileWriter Inherits clTextFIleWriter
+Public Class clCSVFileWriter Inherits clTextFIle
 
     ## Returns the number of data lines written (excluding header, metadata, ...)
     Public Function DataLineCounter() As integer
@@ -6,30 +6,6 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
     return self.mDataLineCounter
     End Function
     Protected Property mDataLineCounter As integer
-    Protected Override Sub internal_DefaultConfiguration()
-
-    Super.internal_DefaultConfiguration()
-
-    Self.SetDefaultFieldSeparator()
-    Self.mTotalLineCounter = 0
-    Self.mDataLineCounter = 0
-
-    Self.mMetaData.Clear()
-
-    Return
-
-    End Sub
-    ## Restore the default field separator
-    Public Sub SetDefaultFieldSeparator()
-
-    If Locale.Current.DecimalSeparator = "," then
-      Self.SeparatorCharacter = ";"
-
-    Else
-      Self.SeparatorCharacter = ","
-
-    End If
-    End Sub
     Public Sub AddMetaData(prmItem As string)
 
     If Self.ts = Nothing Then
@@ -38,31 +14,23 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
 
     End If
 
-    Self.mTotalLineCounter += 1
-    Self.WriteLine(prmItem)
+    If Not Self.mDataStarted Then
+      Self.mTotalLineCounter += 1
+      Self.internal_writeline(prmItem, Self.mLineSeparator)
+
+    End If
 
     Return
 
     End Sub
     Public Sub WriteFields(prmFields() As string)
 
+    Self.mDataStarted = True
+
     Self.mDataLineCounter += 1
     Self.mTotalLineCounter += 1
 
     Self.internal_write_fields(prmFields)
-
-    Return
-
-    End Sub
-    ## Updates the field separator and its usage. If prmSeparatorChar is empty, only the usage flag is updated
-    Public Sub SetFieldSeparator(prmSeparatorChar As String, prmUseForAllFields As Boolean)
-
-    If prmSeparatorChar.Length = 1 And prmSeparatorChar <> cstDoubleQuote Then
-      Self.SeparatorCharacter = prmSeparatorChar
-
-    End If
-
-    Self.mAllFieldsWithQuote = prmUseForAllFields
 
     Return
 
@@ -77,23 +45,26 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
 
     End If
 
-    self.mTotalLineCounter += 1
-    Self.internal_write_fields(prmHeaders)
+    If Not Self.mDataStarted Then
+      Self.mTotalLineCounter += 1
+      Self.internal_write_fields(prmHeaders)
+    End If
 
     Return
 
     End Sub
     Protected Property mTotalLineCounter As integer
     Protected Property mMetaData() As String
-    Protected Property SeparatorCharacter As String
+    Protected Property mFieldSeparator As String
     Protected Property mAllFieldsWithQuote As Boolean
-    Protected Override Sub internal_prepare_file()
+    Protected Sub internal_prepare_file()
     #
     # metadata is written before the header
     #
+
     For Each s As String In Self.mMetaData
       Self.mTotalLineCounter += 1
-      Self.WriteLine(s)
+      Self.internal_writeline(s, Self.mLineSeparator)
 
     Next
 
@@ -120,9 +91,9 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
       If Self.mAllFieldsWithQuote _
         Or s.IndexOf(chr(13)) >= 0 _
         Or s.IndexOf(chr(10)) >= 0 _
-        Or s.IndexOf(cstDoubleQuote) >= 0 _
-      Or s.IndexOf(SeparatorCharacter) >= 0 Then
-        tempLine.Append(cstDoubleQuote + s.Replace(cstDoubleQuote, cstDoubleQuote + cstDoubleQuote) + cstDoubleQuote)
+        Or s.IndexOf(mQuoteCharacter) >= 0 _
+      Or s.IndexOf(mFieldSeparator) >= 0 Then
+        tempLine.Append(mQuoteCharacter + s.Replace(mQuoteCharacter, mQuoteCharacter + mQuoteCharacter) + mQuoteCharacter)
 
       Else
         tempLine.Append(s)
@@ -132,7 +103,7 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
 
     Next
 
-    Self.WriteLine(tempLine.Join(SeparatorCharacter))
+    Self.internal_writeline(tempLine.Join(mFieldSeparator), Self.mLineSeparator)
 
     Return
 
@@ -146,7 +117,88 @@ Public Class clCSVFileWriter Inherits clTextFIleWriter
     ## Updates the field separator
     Public Function GetFieldSeparator() As string
 
-    Return Self.SeparatorCharacter
+    Return Self.mFieldSeparator
 
     End Function
+    ## Open the file. Used when the object is created without specifying the file
+    Public Function Open(prmFile As FileSystemItem) As Boolean
+
+    If Not Super.OpenWrite(prmFile) Then Return False
+
+    Self.internal_prepare_file()
+
+    Return True
+
+    End Function
+    Protected Sub internal_SetUp()
+
+    Self.mDataLineCounter = 0
+    self.mDataStarted = false
+    Self.mHeaders.Clear()
+    Self.mMetaData.Clear()
+    Self.mTotalLineCounter = 0
+
+    Self.mAllFieldsWithQuote = False
+    Self.mLineSeparator = clCSVConfiguration.DefaultLineSeparator()
+    Self.mQuoteCharacter = clCSVConfiguration.DefaultQuoteCharacter()
+    Self.mFieldSeparator = clCSVConfiguration.DefaultFieldSeparator()
+
+    End Sub
+    Constructor()
+
+    Super.Constructor()
+    self.internal_SetUp()
+    End Constructor
+    Protected Sub internal_writeline(prmLine As string, prmLineSeparatoring As string)
+
+    # The method does not know where to put quotes in the line if it contains a CR, a LF or a double quote
+    ts.Write(prmline + prmLineSeparatoring)
+
+    End Sub
+    Public Property mLineSeparator As String
+    Public Property mQuoteCharacter As String
+    Protected Sub internal_load_configuration(prmConfig As clCSVConfiguration)
+
+    If prmConfig = Nothing Then Return
+
+    Self.mAllFieldsWithQuote = prmConfig.AllFieldsWithQuote()
+    Self.mLineSeparator = prmConfig.LineSeparator()
+    Self.mQuoteCharacter = prmConfig.QuoteCharacter()
+    Self.mFieldSeparator = prmConfig.FieldSeparator()
+
+    Return
+
+    End Sub
+    Public Constructor(prmFile As FileSystemItem)
+
+    Super.Constructor()
+    Self.internal_SetUp()
+    Self.Open(prmfile)
+
+    Return
+    End Constructor
+    Public Sub Configure(prmConfig As clCSVConfiguration)
+
+    If Self.ts <> Nothing Then
+      Throw New RuntimeException("Cannot update the configuration if the file is already opened.")
+    End If
+
+    If prmConfig = Nothing Then Return
+
+    Self.internal_load_configuration(prmConfig)
+
+    Return
+
+    End Sub
+    Public Constructor(prmFile As FileSystemItem, prmConfig As clCSVConfiguration)
+
+    Super.Constructor()
+
+    Self.internal_SetUp()
+    Self.internal_load_configuration(prmConfig)
+    Self.Open(prmfile)
+
+    Return
+    End Constructor
+    Protected Property mDataStarted As Boolean
 End Class

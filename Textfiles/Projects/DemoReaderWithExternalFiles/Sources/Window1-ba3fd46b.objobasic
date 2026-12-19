@@ -5,9 +5,11 @@ Class Window1 Inherits Window
     Var fs As FileSystemItem = SpecialFolder.Desktop.Child("DataGen").Child("Sheet Frozen-Table 1.csv")
     Var LineCount As Integer = 0
 
-    Var ts2 As New clCSVFileReader(fs)
-    ts2.SetFieldSeparator(";")
-    ts2.SetHeaderLineCount(1)
+    Var cs2 As New clCSVConfiguration()
+    cs2.SetFieldSeparator(";")
+    cs2.SetHeaderLineCount(1)
+
+    Var ts2 As New clCSVFileReader(fs, cs2)
 
     While Not ts2.EndOfFile()
       LineCount += 1
@@ -23,7 +25,7 @@ Class Window1 Inherits Window
 
 
     Var columncount As Integer = 0
-    For Each s As String In ts2.GetLoadedHeaders()
+    For Each s As String In ts2.LoadedHeaders()
       columncount += 1
       listbox2.SetHeaderText(columncount, s)
 

@@ -18,7 +18,7 @@ Class Window1 Inherits Window
 
     tw.Close()
 
-    Var ts As New TextStream(fs)
+    Var tx As New TextStream(fs)
     Var st As String = ts.ReadAll()
     ts.Close()
 
@@ -47,7 +47,7 @@ Class Window1 Inherits Window
 
     tw.Close()
 
-    Var ts As New TextStream(fs)
+    Var tx As New TextStream(fs)
     Var st As String = ts.ReadAll()
     ts.Close()
     #"hello ""world";"Nice
