@@ -166,8 +166,8 @@ Public Class clCSVFileReader Inherits clTextFile
 
 
     End Function
-    Private Property LineSorter As itfLineSorter = Nothing
-    Public Sub SetLineSorter(prmSorter As itfLineSorter)
+    Private Property LineSorter As itfCSVLineSorter = Nothing
+    Public Sub SetLineSorter(prmSorter As itfCSVLineSorter)
     If Self.ts = Nothing Then
       Self.LineSorter = prmSorter
 
@@ -324,7 +324,7 @@ Public Class clCSVFileReader Inherits clTextFile
     Self.internal_Setup()
 
     End Constructor
-    Public Constructor(prmFile As FileSystemItem, Optional prmSorter As itfLineSorter = Nothing)
+    Public Constructor(prmFile As FileSystemItem, Optional prmSorter As itfCSVLineSorter = Nothing)
 
     Super.Constructor()
 
@@ -335,7 +335,7 @@ Public Class clCSVFileReader Inherits clTextFile
     Self.Open(prmfile)
 
     End Constructor
-    Public Constructor(prmFile As FileSystemItem, prmConfig As clCSVConfiguration, Optional prmSorter As itfLineSorter = Nothing)
+    Public Constructor(prmFile As FileSystemItem, prmConfig As clCSVConfiguration, Optional prmSorter As itfCSVLineSorter = Nothing)
 
     Super.Constructor()
 

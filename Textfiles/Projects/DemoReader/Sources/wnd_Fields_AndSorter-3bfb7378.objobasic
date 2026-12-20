@@ -1,4 +1,4 @@
-Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
+Public Class wnd_Fields_AndSorter Inherits Window Implements itfCSVLineSorter
 
   Sub Button3_Pressed()
     Run_Example()

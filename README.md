@@ -5,12 +5,12 @@ Library version: 0.4
 
 ## Read and write CSV, TSV, ..
 
-This repository contains the library, under 'Shared' and a test project under Projects.
+This repository contains the library, under 'Shared'; example and test projects under Projects.
 
 ## The library
 
 ### The TextFile information class: clTextFile
-This class is used to open and close the text file. It is the parent of the CSVReader and the CSVWriter.
+This class is used to open and close the text file. It is the parent of the CSVReader and the CSVWriter. It makes sure the file exists for CSVReader and removes an existing file for CSVWriter.
 
 ### The CSV Configuration class: clCSVConfiguration
 
@@ -30,10 +30,10 @@ An object of this class is used to pass configuration parameters to the CSVReade
 
 ### The CSV file reader class: clCSVFileReader
 
-#### Handling of LineEnd
+#### Handling of End of line (LineSeparator)
 The standard textStream will treat CR and/or LF as a line ending, while the provided reader will treat CR and/or LF as part of the line if they are surrounded by double-quotes. 
 
-#### Handling of field separator and double-quote
+#### Handling of field separator (FieldSeparator) and double-quote
 Beside handling CR and or LF characters as described above, the CSVReader will:
 
 - Split each line into fields
@@ -41,9 +41,9 @@ Beside handling CR and or LF characters as described above, the CSVReader will:
 - Retains header fields on one or multiple rows
 
 
-### The sorting interface: itfLineSorter
+### The sorting interface: itfCSVLineSorter
 
-The itfLineSorter allows to filter the input data line before the reader attempts to split the line into fields. It returns one of the following sorting action:
+The itfCSVLineSorter allows to filter the input data line before the reader attempts to split the line into fields. It returns one of the following sorting action:
 
 - ignore the line
 - pass the line as a data line (either header or actual data)
@@ -103,12 +103,34 @@ var headers() as string = ts2.LoadedHeaders()
 
 ```
 
-The followig example sets the number of header rows and assigns a sorter, in this case the calling object is implementing itfLineSorter, so we use 'self':
+The followig example sets the number of header rows and assigns a sorter, in this case the calling object is implementing the itfCSVLineSorter interface, i.e. implement the method IdentifyLine(), so we use 'self':
 
 ```objo
 Var cs2 as new clCSVConfiguration()
 cs2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
 cs2.SetHeaderLineCount(1)
+
+Var ts2 As New clCSVFileReader(fs, cs2, self)
+```
+The clCSVConfiguration class provides two methods to simplify comnfiguration:
+- SetStandardCSV()
+- SetNativeCSV()
+
+
+| Parameter              | Default                    | SetStandardCSV() | SetNativeCSV()             |
+|------------------------|----------------------------|:-----------------|:---------------------------|
+| All fields with quotes | False                      | False            | False                      |
+| Field separator        | , or ; (if decimal is ',') | Comma ','        | , or ; (if decimal is ',') |
+| Header count           | 0                          | 1                | 1                          |
+| Line separator         | Native                     | Native           | Native                     |
+| Quote character        | "                          | "                | "                          |
+
+Note that using SetStandardCSV() may create issues on system configured with comma as decimal mark.
+
+For example, the above configuration is equivalent to:
+```objo
+Var cs2 as new clCSVConfiguration()
+cs2.SetStandardCSV()
 
 Var ts2 As New clCSVFileReader(fs, cs2, self)
 ```
@@ -130,13 +152,25 @@ var cs2 as New clCSVConfiguration()
 cs2.SetFieldSeparator(",") 
 cs2.SetHeaderLineCount(2)
 
-# another way to create the CSVReader and open the file
 Var ts2 As New clCSVFileReader()
 ts2.Configure(cs2)
 ts2.SetLineSorter(Self)
 
 ts2.open(fs)
 ```
+This can also be written as:
+```objo
+var cs2 as New clCSVConfiguration()
+# default will set separator to ';' if decimal separator is ','
+cs2.SetFieldSeparator(",") 
+cs2.SetHeaderLineCount(2)
+
+# Passing the file system object to the constructor 
+# causes the file to be immediately opened.
+Var ts2 As New clCSVFileReader(fs, cs2, self)
+
+```
+
 
 Note that the line sorter and the handling of header are distinct features. If the source file does not contain anything disturbing the organisation in fields, the following configuration is enough:
 
@@ -149,6 +183,25 @@ cs2.SetHeaderLineCount(2)
 Var ts2 As New clCSVFileReader(fs, cs2)
 ```
 ![Example 3 header rows](assets/Example%203%20header%20rows.png)
+
+#### Reading full lines
+
+The CSVReader can be configured to read full line, without splitting the line in fields. It still applies the rules described under 'Handling End of line'. Example:
+
+```objo
+Var cs2 As New clCSVConfiguration()
+cs2.FileHasNoFields()
+
+Var ts2 As New clCSVFileReader(fs, cs2)
+
+While Not ts2.EndOfFile()
+  var tempLine as string
+  tempLine = ts2.ReadLine()
+  ... do something with the line ...
+Wend
+
+ts2.Close()
+```
 
 ### The CSV file writer class: clCSVFileWriter
 
