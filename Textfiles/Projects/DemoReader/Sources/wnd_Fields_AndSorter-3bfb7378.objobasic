@@ -32,16 +32,15 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     Select Case Self.ExampleID
       Case ExampleEnum.FieldsNoHeaderNoSorter
-        Example_NoSorter(True)
+        Example_NoSorter(False)
 
       Case ExampleEnum.FieldsWithHeaderNoSorter
         Example_NoSorter(True)
 
-
       Case ExampleEnum.FieldsNoHeaderWithSorter
         Example_WithSorter(False)
 
-      Case ExampleEnum.FieldsNoHeaderWithSorter
+      Case ExampleEnum.FieldsWithHeaderWithSorter
         Example_WithSorter(True)
 
       Case ExampleEnum.TypicalExcell
@@ -211,22 +210,23 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     Event Opening()
 
     Select Case Self.ExampleID
-      Case 0
+      Case ExampleEnum.FieldsNoHeaderNoSorter
         lbl_example_name.Text = "Split text lines into fields, no sorter, no header"
 
-      Case 1
+      Case ExampleEnum.FieldsWithHeaderNoSorter
+        lbl_example_name.Text = "Split text lines into fields, no sorter, extract header"
+
+      Case ExampleEnum.FieldsNoHeaderWithSorter
         lbl_example_name.Text = "Typical download from a reporting tool, no attempt to extract header."
 
-
-      Case 2
+      Case ExampleEnum.FieldsNoHeaderWithSorter
         lbl_example_name.Text = "Typical download from a reporting tool and extract header."
 
-
-      Case 3
+      Case ExampleEnum.TypicalExcell
         lbl_example_name.Text = "Typical source file from Excel export with multi-line header"
 
-
     End Select
+
 
     End Event
     Public Sub Example_NoSorter(prmWithHeader As boolean)

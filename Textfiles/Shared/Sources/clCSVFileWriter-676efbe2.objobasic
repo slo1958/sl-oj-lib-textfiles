@@ -16,7 +16,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     If Not Self.mDataStarted Then
       Self.mTotalLineCounter += 1
-      Self.internal_writeline(prmItem, Self.mLineSeparator)
+      Self.internal_WriteLine(prmItem, Self.mLineSeparator)
 
     End If
 
@@ -30,7 +30,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
     Self.mDataLineCounter += 1
     Self.mTotalLineCounter += 1
 
-    Self.internal_write_fields(prmFields)
+    Self.internal_WriteFields(prmFields)
 
     Return
 
@@ -47,7 +47,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     If Not Self.mDataStarted Then
       Self.mTotalLineCounter += 1
-      Self.internal_write_fields(prmHeaders)
+      Self.internal_WriteFields(prmHeaders)
     End If
 
     Return
@@ -57,14 +57,14 @@ Public Class clCSVFileWriter Inherits clTextFIle
     Protected Property mMetaData() As String
     Protected Property mFieldSeparator As String
     Protected Property mAllFieldsWithQuote As Boolean
-    Protected Sub internal_prepare_file()
+    Protected Sub internal_PrepareFile()
     #
     # metadata is written before the header
     #
 
     For Each s As String In Self.mMetaData
       Self.mTotalLineCounter += 1
-      Self.internal_writeline(s, Self.mLineSeparator)
+      Self.internal_WriteLine(s, Self.mLineSeparator)
 
     Next
 
@@ -72,7 +72,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     For Each h As Array(Of String) In Self.mHeaders
       Self.mTotalLineCounter += 1
-      Self.internal_write_fields(h)
+      Self.internal_WriteFields(h)
 
     Next
 
@@ -82,7 +82,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     End Sub
     Protected Property mHeaders As array(of array(of string))
-    Protected Sub internal_write_fields(prmFields() As string)
+    Protected Sub internal_WriteFields(prmFields() As string)
 
     Var tempLine() As String
 
@@ -103,7 +103,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     Next
 
-    Self.internal_writeline(tempLine.Join(mFieldSeparator), Self.mLineSeparator)
+    Self.internal_WriteLine(tempLine.Join(mFieldSeparator), Self.mLineSeparator)
 
     Return
 
@@ -125,7 +125,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     If Not Super.OpenWrite(prmFile) Then Return False
 
-    Self.internal_prepare_file()
+    Self.internal_PrepareFile()
 
     Return True
 
@@ -149,7 +149,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
     Super.Constructor()
     self.internal_SetUp()
     End Constructor
-    Protected Sub internal_writeline(prmLine As string, prmLineSeparatoring As string)
+    Protected Sub internal_WriteLine(prmLine As string, prmLineSeparatoring As string)
 
     # The method does not know where to put quotes in the line if it contains a CR, a LF or a double quote
     ts.Write(prmline + prmLineSeparatoring)
@@ -157,7 +157,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
     End Sub
     Public Property mLineSeparator As String
     Public Property mQuoteCharacter As String
-    Protected Sub internal_load_configuration(prmConfig As clCSVConfiguration)
+    Protected Sub internal_LoadConfiguration(prmConfig As clCSVConfiguration)
 
     If prmConfig = Nothing Then Return
 
@@ -185,7 +185,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
 
     If prmConfig = Nothing Then Return
 
-    Self.internal_load_configuration(prmConfig)
+    Self.internal_LoadConfiguration(prmConfig)
 
     Return
 
@@ -195,7 +195,7 @@ Public Class clCSVFileWriter Inherits clTextFIle
     Super.Constructor()
 
     Self.internal_SetUp()
-    Self.internal_load_configuration(prmConfig)
+    Self.internal_LoadConfiguration(prmConfig)
     Self.Open(prmfile)
 
     Return

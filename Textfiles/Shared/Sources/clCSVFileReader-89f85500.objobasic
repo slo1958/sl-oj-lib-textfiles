@@ -19,16 +19,14 @@ Public Class clCSVFileReader Inherits clTextFile
     End If
 
 
-
-
     Var tempStr As String
 
     If Self.LineSorter = Nothing Then
 
       While Not Self.EndOfFile()
-        tempStr = Self.internal_readline(Self.mLineSeparator)
+        tempStr = Self.internal_ReadLine(Self.mLineSeparator)
         Self.mSourceLineCounter += 1
-        Var tempArr() As String = Self.internal_splitline(tempStr, Self.mFieldSeparator)
+        Var tempArr() As String = Self.internal_SplitLine(tempStr, Self.mFieldSeparator)
 
         If Self.mRemainingHeaderLineCount > 0 Then
           Self.mRemainingHeaderLineCount -= 1
@@ -49,7 +47,7 @@ Public Class clCSVFileReader Inherits clTextFile
     Else
 
       While Not Self.EndOfFile()
-        tempStr = Self.internal_readline(Self.mLineSeparator)
+        tempStr = Self.internal_ReadLine(Self.mLineSeparator)
         Self.mSourceLineCounter += 1
 
         Select Case LineSorter.IdentifyLine(tempStr, Self.mSourceLineCounter)
@@ -61,7 +59,7 @@ Public Class clCSVFileReader Inherits clTextFile
             Self.mIgnoredLines.Append(tempStr)
 
           Case RowHandling.IsDataLIne
-            Var tempArr() As String = Self.internal_splitline(tempStr, Self.mFieldSeparator)
+            Var tempArr() As String = Self.internal_SplitLine(tempStr, Self.mFieldSeparator)
 
             If Self.mRemainingHeaderLineCount > 0 Then
               Self.mRemainingHeaderLineCount -= 1
@@ -108,7 +106,7 @@ Public Class clCSVFileReader Inherits clTextFile
     Return
 
     End Sub
-    Protected Function internal_splitline(prmSource As string, prmSeparator As string) As string()
+    Protected Function internal_SplitLine(prmSource As string, prmSeparator As string) As string()
 
 
     Var gotQuote As Boolean = False
@@ -223,8 +221,7 @@ Public Class clCSVFileReader Inherits clTextFile
 
     If Not Super.EndOfFile() Then
       If Self.mFieldSeparator = "" Then
-
-        Self.firstLineCache = Self.internal_readline(Self.mLineSeparator)
+        Self.firstLineCache = Self.internal_ReadLine(Self.mLineSeparator)
 
       Else
         Self.firstLineFieldsCache = Self.ReadFields()
@@ -244,7 +241,7 @@ Public Class clCSVFileReader Inherits clTextFile
 
 
     End Function
-    Protected Function internal_readline(prmLineSeparatoring As string) As string
+    Protected Function internal_ReadLine(prmLineSeparatoring As string) As string
 
     Var gotQuote As Boolean = False
     Var gotLine As Boolean = False
@@ -289,7 +286,7 @@ Public Class clCSVFileReader Inherits clTextFile
 
 
     End Function
-    Protected Sub internal_load_configuration(prmConfig As clCSVConfiguration)
+    Protected Sub internal_LoadConfiguration(prmConfig As clCSVConfiguration)
 
     If prmConfig = Nothing Then Return
 
@@ -309,7 +306,7 @@ Public Class clCSVFileReader Inherits clTextFile
 
     If prmConfig = Nothing Then Return
 
-    Self.internal_load_configuration(prmConfig)
+    Self.internal_LoadConfiguration(prmConfig)
 
     Return
 
@@ -343,7 +340,7 @@ Public Class clCSVFileReader Inherits clTextFile
     Super.Constructor()
 
     Self.internal_Setup()
-    Self.internal_load_configuration(prmConfig)
+    Self.internal_LoadConfiguration(prmConfig)
 
     If prmSorter <> Nothing Then Self.SetLineSorter(prmSorter)
 
@@ -352,7 +349,6 @@ Public Class clCSVFileReader Inherits clTextFile
     End Constructor
     Protected Property firstLineCache As String = "\"\""
     Public Function ReadLine() As string
-
 
     If Self.firstLineCacheLoaded Then
       Var temp As String = Self.firstLineCache
@@ -364,8 +360,7 @@ Public Class clCSVFileReader Inherits clTextFile
 
     End If
 
-    Return Self.internal_readline(Self.mLineSeparator)
-
+    Return Self.internal_ReadLine(Self.mLineSeparator)
 
     End Function
     Protected Property firstLineFieldsCache() As string
