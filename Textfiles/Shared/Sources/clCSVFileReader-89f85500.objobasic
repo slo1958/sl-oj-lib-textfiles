@@ -4,13 +4,14 @@ Public Class clCSVFileReader Inherits clTextFile
     ## Reads the next line and split fields using the defined separator.
     Public Function ReadFields() As string()
 
-    If Self.firstLineCache.Count > 0 Then
+    If Self.firstLineCacheLoaded Then
       Var temp() As String
-      For Each s As String In Self.firstLineCache
+      For Each s As String In Self.firstLineFieldsCache
         temp.Append(s)
 
       Next
-      Self.firstLineCache.Clear()
+
+      Self.ClearFirstLineCache()
 
       Return temp
 
@@ -57,7 +58,6 @@ Public Class clCSVFileReader Inherits clTextFile
             Self.mMetaData.Append(tempStr)
 
           Case RowHandling.Ignore
-            Self.mIgnoredLineCounter += 1
             Self.mIgnoredLines.Append(tempStr)
 
           Case RowHandling.IsDataLIne
@@ -95,9 +95,10 @@ Public Class clCSVFileReader Inherits clTextFile
 
     Self.mSourceLineCounter = 0
     Self.mDataLineCounter = 0
-    Self.mIgnoredLineCounter = 0
     Self.mMetaData.Clear()
-
+    Self.firstLineCacheLoaded = False
+    Self.firstLineCache = ""
+    Self.firstLineFieldsCache.Clear()
 
     Self.mLineSeparator = clCSVConfiguration.DefaultLineSeparator()
     Self.mQuoteCharacter = clCSVConfiguration.DefaultQuoteCharacter()
@@ -116,6 +117,12 @@ Public Class clCSVFileReader Inherits clTextFile
     Var strLen As Integer = prmSource.Length
     Var currentBuffer As String
     Var items() As String
+
+    If Self.mFieldSeparator = "" Then
+      items.Append(prmSource)
+      return items
+
+    End If
 
     For i As Integer = 0 To strLen - 1
 
@@ -195,9 +202,9 @@ Public Class clCSVFileReader Inherits clTextFile
     Return Self.mMetaData
 
     End Function
-    Private Property mIgnoredLineCounter As integer
     Public Function IgnoredLineCount() As integer
-    Return Self.mIgnoredLineCounter
+    Return Self.mIgnoredLines.Count
+
 
     End Function
     Private Property mRemainingHeaderLineCount As integer
@@ -215,16 +222,23 @@ Public Class clCSVFileReader Inherits clTextFile
     If Not Super.OpenRead(prmFile) Then Return False
 
     If Not Super.EndOfFile() Then
-      Self.firstLineCache = ReadFields()
+      If Self.mFieldSeparator = "" Then
+
+        Self.firstLineCache = Self.internal_readline(Self.mLineSeparator)
+
+      Else
+        Self.firstLineFieldsCache = Self.ReadFields()
+
+      End If
+      Self.firstLineCacheLoaded = True
 
     End If
 
     Return True
 
     End Function
-    Private Property firstLineCache() As String
     Public Override Function EndOfFile() As Boolean
-    If Self.firstLineCache.Count > 0 Then Return False
+    If Self.firstLineCacheLoaded Then Return False
 
     Return super.EndOfFile()
 
@@ -336,4 +350,31 @@ Public Class clCSVFileReader Inherits clTextFile
     Self.Open(prmfile)
 
     End Constructor
+    Protected Property firstLineCache As String = "\"\""
+    Public Function ReadLine() As string
+
+
+    If Self.firstLineCacheLoaded Then
+      Var temp As String = Self.firstLineCache
+
+      Self.ClearFirstLineCache()
+
+      Return temp
+
+
+    End If
+
+    Return Self.internal_readline(Self.mLineSeparator)
+
+
+    End Function
+    Protected Property firstLineFieldsCache() As string
+    Protected Property firstLineCacheLoaded As Boolean = false
+    Protected Sub ClearFirstLineCache()
+    Self.firstLineFieldsCache.Clear()
+    Self.firstLineCache = ""
+    Self.firstLineCacheLoaded = False
+
+    return
+    End Sub
 End Class

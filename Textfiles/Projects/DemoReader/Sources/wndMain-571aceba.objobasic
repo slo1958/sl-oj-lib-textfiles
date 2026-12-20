@@ -2,7 +2,7 @@ Public Class wndMain Inherits Window
 
   Sub Button2_Pressed()
     Var wnd As New wnd_Fields_AndSorter
-    wnd.SetExample(0)
+    wnd.SetExample(wnd_Fields_AndSorter.ExampleEnum.FieldsNoHeaderNoSorter)
     wnd.Show()
 
 
@@ -11,7 +11,7 @@ Public Class wndMain Inherits Window
   End Sub
   Sub Button3_Pressed()
     Var wnd As New wnd_Fields_AndSorter
-    wnd.SetExample(1)
+    wnd.SetExample(wnd_Fields_AndSorter.ExampleEnum.FieldsNoHeaderWithSorter)
     wnd.Show()
 
 
@@ -27,7 +27,7 @@ Public Class wndMain Inherits Window
   End Sub
   Sub Button4_Pressed()
     Var wnd As New wnd_Fields_AndSorter
-    wnd.SetExample(3)
+    wnd.SetExample(wnd_Fields_AndSorter.ExampleEnum.TypicalExcell)
     wnd.Show()
 
 
@@ -36,7 +36,25 @@ Public Class wndMain Inherits Window
   End Sub
   Sub Button5_Pressed()
     Var wnd As New wnd_Fields_AndSorter
-    wnd.SetExample(2)
+    wnd.SetExample(wnd_Fields_AndSorter.ExampleEnum.FieldsWithHeaderWithSorter)
+    wnd.Show()
+
+
+
+
+  End Sub
+  Sub Button6_Pressed()
+    Var wnd As New wnd_Std_Versus_TextFileReader
+
+    wnd.Show()
+
+
+
+
+  End Sub
+  Sub Button7_Pressed()
+    Var wnd As New wnd_Fields_AndSorter
+    wnd.SetExample(wnd_Fields_AndSorter.ExampleEnum.FieldsWithHeaderNoSorter)
     wnd.Show()
 
 

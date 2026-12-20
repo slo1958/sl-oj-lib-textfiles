@@ -6,54 +6,51 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
   End Sub
 
     Public Function IdentifyLine(prmSource As String, prmSourceLineNumber As integer) As RowHandling
-    #
-    # Objo has no delegates, so implementing via select / case
-    #
-    Select Case Self.ExampleID
-      # Case 0 Example 00 does not use a sorter
+    Pragma unused prmSourceLineNumber
 
-      Case 1
-        Return IdentifyLine_01(prmSource, prmSourceLineNumber)
+    If prmSource = "#" Then
+      Return RowHandling.Ignore
 
-      Case 2
-        Return IdentifyLine_02(prmSource, prmSourceLineNumber)
+    ElseIf prmSource.Left(1) = "#" Then
+      Return RowHandling.AddToMetaData # Metadata
 
-      Case 3
-        Return IdentifyLine_03(prmSource, prmSourceLineNumber)
+    Else
+      Return RowHandling.IsDataLIne # use line
 
-      Else
-        Return RowHandling.Ignore
-
-    End Select
+    End If
 
     End Function
-    Public Sub SetExample(prmExampleID As integer)
+    Public Sub SetExample(prmExampleID As ExampleEnum)
 
     Self.ExampleID = prmExampleID
 
     Return
 
     End Sub
-    Public Property ExampleID As integer
+    Public Property ExampleID As ExampleEnum
     Public Sub Run_Example()
 
     Select Case Self.ExampleID
-      Case 0
-        Example_00()
+      Case ExampleEnum.FieldsNoHeaderNoSorter
+        Example_NoSorter(True)
 
-      Case 1
-        Example_01_02(False)
+      Case ExampleEnum.FieldsWithHeaderNoSorter
+        Example_NoSorter(True)
 
-      Case 2
-        Example_01_02(True)
 
-      Case 3
-        Example_03()
+      Case ExampleEnum.FieldsNoHeaderWithSorter
+        Example_WithSorter(False)
+
+      Case ExampleEnum.FieldsNoHeaderWithSorter
+        Example_WithSorter(True)
+
+      Case ExampleEnum.TypicalExcell
+        Example_TypicalExcell()
 
     End Select
 
     End Sub
-    Public Sub Example_03()
+    Public Sub Example_TypicalExcell()
     # Writing
 
     Listbox1.RemoveAllRows()
@@ -130,38 +127,7 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     ts2.Close()
     End Sub
-    Public Function IdentifyLine_02(prmSource As String, prmSourceLineNumber As integer) As RowHandling
-    Pragma unused prmSourceLineNumber
-
-    If prmSource = "#" Then
-      Return RowHandling.Ignore
-
-    ElseIf prmSource.Left(1) = "#" Then
-      Return RowHandling.AddToMetaData # Metadata
-
-    Else
-      Return RowHandling.IsDataLIne # use line
-
-    End If
-
-    End Function
-    Public Function IdentifyLine_01(prmSource As String, prmSourceLineNumber As integer) As RowHandling
-    Pragma unused prmSourceLineNumber
-
-
-    If prmSource = "#" Then
-      Return RowHandling.Ignore
-
-    ElseIf prmSource.Left(1) = "#" Then
-      Return RowHandling.AddToMetaData # Metadata
-
-    Else
-      Return RowHandling.IsDataLIne # use line
-
-    End If
-
-    End Function
-    Public Sub Example_01_02(prmExtractHeader As Boolean)
+    Public Sub Example_WithSorter(prmExtractHeader As Boolean)
     # Writing
 
     Listbox1.RemoveAllRows()
@@ -242,21 +208,6 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     ts2.Close()
     End Sub
-    Public Function IdentifyLine_03(prmSource As String, prmSourceLineNumber As integer) As RowHandling
-    Pragma unused prmSourceLineNumber
-
-    If prmSource = "#" Then
-      Return RowHandling.Ignore
-
-    ElseIf prmSource.Left(1) = "#" Then
-      Return RowHandling.AddToMetaData # Metadata
-
-    Else
-      Return RowHandling.IsDataLIne # use line
-
-    End If
-
-    End Function
     Event Opening()
 
     Select Case Self.ExampleID
@@ -278,7 +229,7 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     End Select
 
     End Event
-    Public Sub Example_00()
+    Public Sub Example_NoSorter(prmWithHeader As boolean)
     # Writing
 
     listbox1.RemoveAllRows()
@@ -289,6 +240,11 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     Var rs() As String
 
+    If prmWithHeader Then
+      rs.Append("LineNr, Field One, Field Two")
+
+    End If
+
     rs.Append("Line 1, Firstline, some data")
     rs.Append("Line 2, CR in quoted field, hello \"" + EndOfLine.CR + "\"world")
     rs.Append("Line 3, LF in quoted field, hello \"" + EndOfLine.LF + "\"world")
@@ -297,7 +253,6 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     mdDemoSupport.WriteToFile(fs, rs)
 
     mdDemoSupport.WriteToListbox(listbox1, rs)
-
 
 
     Listbox2.RemoveAllRows()
@@ -314,16 +269,28 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
     Var cs2 As New clCSVConfiguration()
     cs2.SetFieldSeparator(",") # default will set separator to ';' if decimal separator is ','
 
+    If prmWithHeader Then
+      cs2.SetHeaderLineCount(1)
+
+    End If
+
     Var ts2 As New clCSVFileReader()
     ts2.Configure(cs2)
     ts2.Open(fs)
+
+    If prmWithHeader Then
+      Var temp() As String = ts2.LoadedHeaders()
+      For i As Integer = 0 To temp.LastIndex
+        listbox2.SetHeaderText(i + 1, temp[i])
+      Next
+
+    End If
 
     While Not ts2.EndOfFile()
       Linecount += 1
       Var temp() As String = ts2.ReadFields()
       Var index As Integer = listbox2.AddRow(Linecount.ToString())
 
-      print(".." + temp.Join("-"))
       For i As Integer = 0 To temp.LastIndex
         listbox2.SetCellText(index, i + 1, mdDemoSupport.PreventWordWarp(temp[i]))
       Next
@@ -332,4 +299,12 @@ Public Class wnd_Fields_AndSorter Inherits Window Implements itfLineSorter
 
     ts2.Close()
     End Sub
+    Const MY_CONSTANT As Integer = 0
+    Public Enum ExampleEnum
+        TypicalExcell
+        FieldsNoHeaderNoSorter
+        FieldsWithHeaderNoSorter
+        FieldsNoHeaderWithSorter
+        FieldsWithHeaderWithSorter
+    End Enum
 End Class

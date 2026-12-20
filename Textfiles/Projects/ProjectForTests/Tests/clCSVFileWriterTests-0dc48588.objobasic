@@ -64,7 +64,7 @@ Class clCSVFileWriterTests Inherits TestCase
     If fs.Exists Then fs.Delete()
 
     Var cw As New clCSVConfiguration()
-    cw.SetFieldSeparator("", True)
+    cw.SetAllFieldsWithQuotes(True)
 
     Var tw As New clCSVFileWriter(fs, cw)
     Var fld() As String
@@ -184,7 +184,7 @@ Class clCSVFileWriterTests Inherits TestCase
 
 
     Var cw As New clCSVConfiguration()
-    cw.SetFieldSeparator("", True)
+    cw.SetAllFieldsWithQuotes(True)
 
     Var tw As New clCSVFileWriter()
     tw.Configure(cw)
