@@ -9,8 +9,26 @@ Class Window1 Inherits Window
     cs2.SetFieldSeparator(";")
     cs2.SetHeaderLineCount(1)
 
+    # Passing the file system object to the constructor opens the file
     Var ts2 As New clCSVFileReader(fs, cs2)
 
+    Label1.Text = "Loading " + fs.Path
+    # 
+    # Update headers
+    #
+    Var tempHeader() As String = ts2.LoadedHeaders()
+
+    listbox2.ColumnCount = tempHeader.Count + 1
+    listbox2.SetHeaderText(0, "Line")
+
+    For i As Integer = 0 To tempHeader.LastIndex
+      listbox2.SetHeaderText(i + 1, tempHeader[i])
+
+    Next
+
+    #
+    # Load data
+    #
     While Not ts2.EndOfFile()
       LineCount += 1
       Var temp() As String = ts2.ReadFields()
@@ -22,15 +40,6 @@ Class Window1 Inherits Window
       Next
 
     Wend
-
-
-    Var columncount As Integer = 0
-    For Each s As String In ts2.LoadedHeaders()
-      columncount += 1
-      listbox2.SetHeaderText(columncount, s)
-
-    Next
-
 
     ts2.Close()
     End Sub

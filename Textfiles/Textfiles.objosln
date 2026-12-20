@@ -3,8 +3,8 @@
   "Id": "c067722b-86eb-44be-82af-a8dde7bc0947",
   "Name": "lib-textfiles",
   "LastSavedStudioVersion": "26.12.2",
-  "ActiveProject": "DemoReader",
-  "ApplicationProjectId": "9ec44a11-c336-4663-a8f7-73894ccd1629",
+  "ActiveProject": "DemoReaderWithExternalFiles",
+  "ApplicationProjectId": "ff5a45ea-06c9-4484-a8b8-260ea18a6a90",
   "Projects": [
     {
       "Id": "9ec44a11-c336-4663-a8f7-73894ccd1629",
